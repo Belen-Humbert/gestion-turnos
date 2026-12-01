@@ -1,5 +1,5 @@
 import "server-only";
-import { and, count, eq, gt } from "drizzle-orm";
+import { and, count, eq, gt, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { libraryBooks, libraryComments } from "@/db/schema";
@@ -33,7 +33,7 @@ export async function createBookComment(
   const blocked = await participationError(user, "library");
   if (blocked) return { error: blocked };
 
-  const [book] = await db.select({ id: libraryBooks.id }).from(libraryBooks).where(eq(libraryBooks.id, id.data)).limit(1);
+  const [book] = await db.select({ id: libraryBooks.id }).from(libraryBooks).where(and(eq(libraryBooks.id, id.data), user.role === "admin" ? undefined : isNull(libraryBooks.hiddenAt))).limit(1);
   if (!book) return { error: "El libro no existe." };
 
   if (user.role === "patient") {

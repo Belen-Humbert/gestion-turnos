@@ -8,10 +8,10 @@ import { requireUser } from "@/lib/session";
 export const metadata: Metadata = { title: "Biblioteca" };
 
 export default async function Page({ searchParams }: PageProps<"/admin/biblioteca">) {
-  await requireUser("admin");
+  const user = await requireUser("admin");
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.slice(0, 80) : "";
-  const books = await listBooks(q);
+  const books = await listBooks(q, user);
   const available = books.filter((b) => !b.lent).length;
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-5">
