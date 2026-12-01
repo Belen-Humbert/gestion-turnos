@@ -29,6 +29,11 @@ export function StatusLabel({ lent }: { lent: boolean }) {
   );
 }
 
+// Marca de los libros que prestó un paciente (con su nombre de usuario).
+export function OwnerTag({ owner }: { owner: string }) {
+  return <span className="line-clamp-1 w-fit rounded-full bg-fondo px-2 py-0.5 text-[11px] font-extrabold text-suave">De un paciente · {owner}</span>;
+}
+
 export function Cover({ id, title, className = "" }: { id: string; title: string; className?: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
@@ -50,6 +55,9 @@ export function BookGrid({ books, base, admin = false }: { books: BookSummary[];
               <span className="absolute right-2 top-2">
                 <StatusMark lent={b.lent} />
               </span>
+              {b.hidden ? (
+                <span className="absolute bottom-2 left-2 rounded-full bg-black/70 px-2.5 py-0.5 text-[11px] font-extrabold text-white">Oculto</span>
+              ) : null}
               {admin && b.newComments > 0 ? (
                 <span className="absolute left-2 top-2 rounded-full bg-error px-2.5 py-0.5 text-[11px] font-extrabold text-white">
                   {b.newComments} {b.newComments === 1 ? "comentario nuevo" : "comentarios nuevos"}
@@ -59,6 +67,7 @@ export function BookGrid({ books, base, admin = false }: { books: BookSummary[];
             <span className="flex flex-1 flex-col gap-1 p-3">
               <span className="line-clamp-2 text-[15px] font-extrabold leading-snug">{b.title}</span>
               <span className="line-clamp-1 text-[13px] font-semibold text-suave">{b.author}</span>
+              {b.owner ? <OwnerTag owner={b.owner} /> : null}
               <span className="mt-auto flex items-center justify-between gap-2 pt-1.5">
                 <StatusLabel lent={b.lent} />
                 <span className="flex items-center gap-1 text-xs font-bold text-suave">
@@ -80,7 +89,7 @@ export function EmptyLibrary({ filtered, admin }: { filtered: boolean; admin: bo
         <BookIcon size={34} />
       </span>
       <p className="text-base font-bold">{filtered ? "No hay libros con esa búsqueda." : "Todavía no hay libros en la biblioteca."}</p>
-      {!filtered && admin ? <p className="text-sm font-semibold text-suave">Agregá el primero con su portada, título y autor.</p> : null}
+      {!filtered ? <p className="text-sm font-semibold text-suave">{admin ? "Agregá el primero con su portada, título y autor." : "Podés sumar un libro tuyo para prestarlo."}</p> : null}
     </div>
   );
 }

@@ -314,10 +314,14 @@ export const libraryBooks = pgTable(
     coverContentType: text("cover_content_type").notNull(),
     // null = disponible; con fecha = prestado.
     lentAt: timestamp("lent_at", { withTimezone: true }),
+    // null = libro del consultorio; con id = libro de un paciente (que lo presta a otros).
+    ownerId: uuid("owner_id").references(() => users.id, { onDelete: "cascade" }),
+    // Ana puede ocultar un libro: deja de verse para los pacientes.
+    hiddenAt: timestamp("hidden_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("library_books_created_idx").on(t.createdAt)],
+  (t) => [index("library_books_created_idx").on(t.createdAt), index("library_books_owner_idx").on(t.ownerId)],
 );
 
 export const libraryComments = pgTable(

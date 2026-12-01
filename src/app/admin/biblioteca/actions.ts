@@ -10,6 +10,7 @@ import { libraryBooks, libraryComments, users } from "@/db/schema";
 import { isValidStorageKey, classifyFile } from "@/lib/forum/files";
 import { createBookComment } from "@/lib/library/comments";
 import { AUTHOR_MAX, TITLE_MAX, validateCover } from "@/lib/library/covers";
+import { participationError } from "@/lib/participation";
 import { requireUser } from "@/lib/session";
 import { getStorage, type UploadTarget } from "@/lib/storage";
 
@@ -19,7 +20,9 @@ export type PreparedCover =
 
 // Paso 1 de la subida de la portada: se valida la foto y el navegador la sube directo al almacenamiento.
 export async function prepareCoverUpload(file: { name: string; size: number }): Promise<PreparedCover> {
-  await requireUser("admin");
+  const user = await requireUser();
+  const blocked = await participationError(user, "library");
+  if (blocked) return { ok: false, error: blocked };
   const check = validateCover({ name: String(file?.name ?? ""), size: Number(file?.size) });
   if (!check.ok) return check;
   const key = `library/${randomUUID()}.${check.ext}`;
@@ -29,7 +32,8 @@ export async function prepareCoverUpload(file: { name: string; size: number }): 
 
 // Si Ana cambia de foto antes de guardar, la que había subido se borra del almacenamiento.
 export async function discardCover(key: string): Promise<void> {
-  await requireUser("admin");
+  const user = await requireUser();
+  if (await participationError(user, "library")) return;
   if (!isValidStorageKey(key) || !key.startsWith("library/")) return;
   const [used] = await db.select({ id: libraryBooks.id }).from(libraryBooks).where(eq(libraryBooks.coverKey, key)).limit(1);
   if (!used) await getStorage().remove([key]).catch(() => {});
@@ -44,8 +48,10 @@ const bookSchema = z.object({
   coverKey: z.string().optional(),
 });
 
+// Lo usan Ana (libros del consultorio) y los pacientes (sus propios libros, para prestarlos).
 export async function saveBook(_prev: BookFormState, formData: FormData): Promise<BookFormState> {
-  await requireUser("admin");
+  const user = await requireUser();
+  const base = user.role === "admin" ? "/admin/biblioteca" : "/paciente/biblioteca";
   const raw = {
     id: formData.get("id") || undefined,
     title: formData.get("title") ?? "",
@@ -53,6 +59,8 @@ export async function saveBook(_prev: BookFormState, formData: FormData): Promis
     coverKey: String(formData.get("coverKey") ?? "") || undefined,
   };
   const values = { title: String(raw.title), author: String(raw.author) };
+  const blocked = await participationError(user, "library");
+  if (blocked) return { error: blocked, values };
   const parsed = bookSchema.safeParse(raw);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Datos inválidos.", values };
   const { id, title, author, coverKey } = parsed.data;
@@ -71,14 +79,18 @@ export async function saveBook(_prev: BookFormState, formData: FormData): Promis
     if (!cover) return { error: "Subí la foto de la portada.", values };
     const [book] = await db
       .insert(libraryBooks)
-      .values({ title, author, coverKey: cover.key, coverContentType: cover.contentType })
+      .values({ title, author, coverKey: cover.key, coverContentType: cover.contentType, ownerId: user.role === "patient" ? user.id : null })
       .returning({ id: libraryBooks.id });
     revalidatePath("/admin/biblioteca");
     revalidatePath("/paciente/biblioteca");
-    redirect(`/admin/biblioteca/${book.id}`);
+    redirect(`${base}/${book.id}`);
   }
 
-  const [current] = await db.select({ coverKey: libraryBooks.coverKey }).from(libraryBooks).where(eq(libraryBooks.id, id)).limit(1);
+  const [current] = await db
+    .select({ coverKey: libraryBooks.coverKey })
+    .from(libraryBooks)
+    .where(and(eq(libraryBooks.id, id), user.role === "patient" ? eq(libraryBooks.ownerId, user.id) : undefined))
+    .limit(1);
   if (!current) return { error: "El libro no existe.", values };
   await db
     .update(libraryBooks)
@@ -98,12 +110,16 @@ export async function saveBook(_prev: BookFormState, formData: FormData): Promis
 }
 
 // Disponible ↔ prestado.
+// Ana lo hace con cualquier libro; cada paciente, solo con los suyos.
 export async function setLent(formData: FormData) {
-  await requireUser("admin");
+  const user = await requireUser();
   const id = z.string().uuid().safeParse(formData.get("id"));
   if (!id.success) return;
   const lent = formData.get("lent") === "1";
-  await db.update(libraryBooks).set({ lentAt: lent ? new Date() : null }).where(eq(libraryBooks.id, id.data));
+  await db
+    .update(libraryBooks)
+    .set({ lentAt: lent ? new Date() : null })
+    .where(and(eq(libraryBooks.id, id.data), user.role === "patient" ? eq(libraryBooks.ownerId, user.id) : undefined));
   revalidatePath("/admin/biblioteca");
   revalidatePath(`/admin/biblioteca/${id.data}`);
   revalidatePath("/paciente/biblioteca");
@@ -111,14 +127,31 @@ export async function setLent(formData: FormData) {
 }
 
 export async function deleteBook(formData: FormData) {
-  await requireUser("admin");
+  const user = await requireUser();
   const id = z.string().uuid().safeParse(formData.get("id"));
   if (!id.success) return;
-  const [book] = await db.delete(libraryBooks).where(eq(libraryBooks.id, id.data)).returning({ coverKey: libraryBooks.coverKey });
+  const [book] = await db
+    .delete(libraryBooks)
+    .where(and(eq(libraryBooks.id, id.data), user.role === "patient" ? eq(libraryBooks.ownerId, user.id) : undefined))
+    .returning({ coverKey: libraryBooks.coverKey });
   if (book) await getStorage().remove([book.coverKey]).catch(() => {});
   revalidatePath("/admin", "layout");
   revalidatePath("/paciente/biblioteca");
-  redirect("/admin/biblioteca");
+  redirect(user.role === "admin" ? "/admin/biblioteca" : "/paciente/biblioteca");
+}
+
+// Ana oculta (o vuelve a mostrar) un libro: los pacientes dejan de verlo, sin borrarlo.
+export async function setBookHidden(formData: FormData) {
+  await requireUser("admin");
+  const id = z.string().uuid().safeParse(formData.get("id"));
+  if (!id.success) return;
+  await db
+    .update(libraryBooks)
+    .set({ hiddenAt: formData.get("hide") === "1" ? new Date() : null })
+    .where(eq(libraryBooks.id, id.data));
+  revalidatePath("/admin/biblioteca");
+  revalidatePath(`/admin/biblioteca/${id.data}`);
+  revalidatePath("/paciente/biblioteca");
 }
 
 // --- Comentarios (Ana) ---------------------------------------------------------------------

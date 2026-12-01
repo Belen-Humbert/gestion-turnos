@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, count, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNull, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { libraryBooks, libraryComments, users } from "@/db/schema";
 import { authorLabel } from "@/lib/author-label";
@@ -10,43 +10,69 @@ export type BookSummary = {
   title: string;
   author: string;
   lent: boolean;
+  owner: string | null; // quién lo prestó, según quién mira; null = libro del consultorio
+  hidden: boolean;
   commentCount: number;
   newComments: number; // solo tiene sentido para Ana
 };
 
 // Todos los libros, del más nuevo al más viejo. `q` busca en título y autor.
-export async function listBooks(q = ""): Promise<BookSummary[]> {
+type Viewer = { id: string; role: "admin" | "patient" };
+
+export async function listBooks(q = "", viewer: Viewer): Promise<BookSummary[]> {
   const term = q.trim().slice(0, 80);
   const like = term ? `%${term.replace(/[\\%_]/g, (c) => `\\${c}`)}%` : null;
-  return db
+  const conditions: (SQL | undefined)[] = [like ? sql`(library_books.title ilike ${like} or library_books.author ilike ${like})` : undefined];
+  if (viewer.role !== "admin") conditions.push(isNull(libraryBooks.hiddenAt));
+  const rows = await db
     .select({
       id: libraryBooks.id,
       title: libraryBooks.title,
       author: libraryBooks.author,
+      ownerId: libraryBooks.ownerId,
+      ownerName: users.name,
+      ownerAlias: users.alias,
+      hidden: sql<boolean>`${libraryBooks.hiddenAt} is not null`,
       lent: sql<boolean>`${libraryBooks.lentAt} is not null`,
       commentCount: sql<number>`(select count(*)::int from library_comments c where c.book_id = library_books.id and c.hidden_at is null)`,
       newComments: sql<number>`(select count(*)::int from library_comments c join users u on u.id = c.user_id where c.book_id = library_books.id and c.hidden_at is null and c.admin_seen_at is null and u.role = 'patient')`,
     })
     .from(libraryBooks)
-    .where(like ? sql`(library_books.title ilike ${like} or library_books.author ilike ${like})` : undefined)
+    .leftJoin(users, eq(users.id, libraryBooks.ownerId))
+    .where(and(...conditions))
     .orderBy(desc(libraryBooks.createdAt));
+  return rows.map(({ ownerId, ownerName, ownerAlias, ...b }) => ({
+    ...b,
+    owner: ownerId && ownerName ? authorLabel(viewer.role, { role: "patient", name: ownerName, alias: ownerAlias }) : null,
+  }));
 }
 
-export async function getBook(id: string) {
+export async function getBook(id: string, viewer: Viewer) {
   const [row] = await db
     .select({
       id: libraryBooks.id,
       title: libraryBooks.title,
       author: libraryBooks.author,
+      ownerId: libraryBooks.ownerId,
+      ownerName: users.name,
+      ownerAlias: users.alias,
+      hidden: sql<boolean>`${libraryBooks.hiddenAt} is not null`,
       coverKey: libraryBooks.coverKey,
       coverContentType: libraryBooks.coverContentType,
       lent: sql<boolean>`${libraryBooks.lentAt} is not null`,
       createdAt: libraryBooks.createdAt,
     })
     .from(libraryBooks)
-    .where(eq(libraryBooks.id, id))
+    .leftJoin(users, eq(users.id, libraryBooks.ownerId))
+    .where(and(eq(libraryBooks.id, id), viewer.role === "admin" ? undefined : isNull(libraryBooks.hiddenAt)))
     .limit(1);
-  return row ?? null;
+  if (!row) return null;
+  const { ownerName, ownerAlias, ...book } = row;
+  return {
+    ...book,
+    mine: book.ownerId === viewer.id,
+    owner: book.ownerId && ownerName ? authorLabel(viewer.role, { role: "patient", name: ownerName, alias: ownerAlias }) : null,
+  };
 }
 
 // Los pacientes ven solo el nombre de pila de quien comentó y nunca los comentarios ocultos

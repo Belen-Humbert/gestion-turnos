@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { libraryBooks } from "@/db/schema";
@@ -21,7 +21,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/library/cov
   const [book] = await db
     .select({ key: libraryBooks.coverKey, contentType: libraryBooks.coverContentType })
     .from(libraryBooks)
-    .where(eq(libraryBooks.id, id.data))
+    .where(and(eq(libraryBooks.id, id.data), user.role === "admin" ? undefined : isNull(libraryBooks.hiddenAt)))
     .limit(1);
   if (!book) return deny(404, "No encontramos la imagen.");
   const url = await getStorage().createDownloadUrl({ key: book.key, contentType: book.contentType, fileName: "portada", inline: true });

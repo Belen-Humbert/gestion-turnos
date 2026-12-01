@@ -5,11 +5,11 @@ import { z } from "zod";
 import { ConfirmForm } from "@/components/forum/confirm-form";
 import { CommentsSection } from "@/components/forum/comments";
 import { MarkSeen } from "@/components/forum/mark-seen";
-import { Cover, StatusLabel, StatusMark } from "@/components/library/book-grid";
+import { Cover, OwnerTag, StatusLabel, StatusMark } from "@/components/library/book-grid";
 import { BookForm } from "@/components/library/book-form";
 import { getBook, listBookComments } from "@/lib/library/queries";
 import { requireUser } from "@/lib/session";
-import { addBookComment, deleteBook, markBookSeen, removeBookComment, setBookCommentHidden, setLent } from "../actions";
+import { addBookComment, deleteBook, markBookSeen, removeBookComment, setBookCommentHidden, setBookHidden, setLent } from "../actions";
 
 export const metadata: Metadata = { title: "Libro" };
 
@@ -17,7 +17,7 @@ export default async function Page({ params }: PageProps<"/admin/biblioteca/[id]
   const user = await requireUser("admin");
   const { id } = await params;
   if (!z.string().uuid().safeParse(id).success) notFound();
-  const book = await getBook(id);
+  const book = await getBook(id, user);
   if (!book) notFound();
   const comments = await listBookComments(id, user);
 
@@ -35,8 +35,10 @@ export default async function Page({ params }: PageProps<"/admin/biblioteca/[id]
         <div className="flex min-w-[200px] flex-1 flex-col gap-2">
           <h1 className="break-words text-2xl font-extrabold leading-tight">{book.title}</h1>
           <p className="text-[15px] font-bold text-suave">{book.author}</p>
-          <div>
+          <div className="flex flex-wrap items-center gap-2">
             <StatusLabel lent={book.lent} />
+            {book.owner ? <OwnerTag owner={book.owner} /> : null}
+            {book.hidden ? <span className="rounded-full bg-black/75 px-2.5 py-0.5 text-xs font-extrabold text-white">Oculto para pacientes</span> : null}
           </div>
           <form action={setLent} className="mt-auto pt-2">
             <input type="hidden" name="id" value={book.id} />
@@ -71,6 +73,22 @@ export default async function Page({ params }: PageProps<"/admin/biblioteca/[id]
           <BookForm book={{ id: book.id, title: book.title, author: book.author }} />
         </div>
       </details>
+
+      {book.owner ? (
+        <section aria-label="Moderación" className="rounded-[22px] border border-borde bg-white p-6">
+          <h2 className="mb-1 text-lg font-extrabold">Libro de un paciente</h2>
+          <p className="mb-4 text-sm font-semibold text-suave">
+            {book.hidden ? "Está oculto: los pacientes no lo ven." : "Si te parece fuera de lugar, podés ocultarlo sin borrarlo."}
+          </p>
+          <form action={setBookHidden}>
+            <input type="hidden" name="id" value={book.id} />
+            <input type="hidden" name="hide" value={book.hidden ? "0" : "1"} />
+            <button type="submit" className="min-h-12 rounded-xl border-[1.5px] border-borde bg-white px-5 text-sm font-extrabold hover:bg-fondo">
+              {book.hidden ? "Volver a mostrarlo" : "Ocultar libro"}
+            </button>
+          </form>
+        </section>
+      ) : null}
 
       <section aria-label="Eliminar" className="rounded-[22px] border border-borde bg-white p-6">
         <h2 className="mb-1 text-lg font-extrabold">Eliminar libro</h2>
