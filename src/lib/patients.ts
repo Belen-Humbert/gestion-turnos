@@ -56,6 +56,7 @@ export async function listPatients({ q, filter }: { q?: string; filter?: Patient
       active: users.active,
       passwordHash: users.passwordHash,
       dischargedAt: users.dischargedAt,
+      createdAt: users.createdAt,
     })
     .from(users)
     .where(and(...conditions))
