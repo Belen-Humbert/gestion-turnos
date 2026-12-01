@@ -4,6 +4,8 @@ import { AgendaView } from "@/components/agenda/agenda-view";
 import { MonthView } from "@/components/agenda/month-view";
 import { listEventsBetween } from "@/lib/agenda";
 import { addDays, isYmd, lastOfMonth, mondayOf, todayYmd } from "@/lib/dates";
+import { AdminPriorities } from "@/components/admin-priorities";
+import { adminPriorities } from "@/lib/priorities";
 import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Agenda" };
@@ -28,10 +30,11 @@ export default async function AgendaPage({ searchParams }: PageProps<"/admin">) 
     from = date;
     to = addDays(from, 1);
   }
-  const events = await listEventsBetween(from, to);
+  const [events, priorities] = await Promise.all([listEventsBetween(from, to), adminPriorities()]);
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-5">
+      <AdminPriorities items={priorities} />
       <AgendaToolbar view={view} date={date} />
       {view === "mes" ? (
         <MonthView date={date} events={events} />

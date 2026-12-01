@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MailIcon, PhoneIcon } from "@/components/icons";
+import { isRecent } from "@/lib/priorities-rules";
 import { StatusBadge } from "@/components/status-badge";
 import { listPatients, type PatientFilter } from "@/lib/patients";
 import { requireUser } from "@/lib/session";
@@ -110,7 +111,12 @@ export default async function PatientsPage({ searchParams }: PageProps<"/admin/p
                   {p.name.charAt(0).toUpperCase()}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-base font-extrabold">{p.name}</span>
+                  <span className="flex items-center gap-2">
+                    <span className="truncate text-base font-extrabold">{p.name}</span>
+                    {isRecent(p.createdAt) && p.status !== "discharged" ? (
+                      <span className="shrink-0 rounded-full bg-verde-claro px-2 py-0.5 text-[11px] font-extrabold text-verde-oscuro">Nuevo/a</span>
+                    ) : null}
+                  </span>
                   <span className="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-0.5 text-[13px] font-semibold text-suave">
                     {p.phone ? (
                       <span className="inline-flex items-center gap-1.5">
