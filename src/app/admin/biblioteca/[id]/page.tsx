@@ -40,6 +40,9 @@ export default async function Page({ params }: PageProps<"/admin/biblioteca/[id]
             {book.owner ? <OwnerTag owner={book.owner} /> : null}
             {book.hidden ? <span className="rounded-full bg-black/75 px-2.5 py-0.5 text-xs font-extrabold text-white">Oculto para pacientes</span> : null}
           </div>
+          {book.owner ? (
+            <p className="mt-auto pt-2 text-sm font-semibold text-suave">El estado y los datos de este libro los maneja su dueño.</p>
+          ) : (
           <form action={setLent} className="mt-auto pt-2">
             <input type="hidden" name="id" value={book.id} />
             <input type="hidden" name="lent" value={book.lent ? "0" : "1"} />
@@ -52,6 +55,7 @@ export default async function Page({ params }: PageProps<"/admin/biblioteca/[id]
               {book.lent ? "Marcar como disponible" : "Marcar como prestado"}
             </button>
           </form>
+          )}
         </div>
       </header>
 
@@ -67,12 +71,14 @@ export default async function Page({ params }: PageProps<"/admin/biblioteca/[id]
         label="este libro"
       />
 
+      {book.owner ? null : (
       <details className="rounded-[22px] border border-borde bg-white p-6">
         <summary className="cursor-pointer text-lg font-extrabold">Editar libro</summary>
         <div className="mt-4">
           <BookForm book={{ id: book.id, title: book.title, author: book.author }} />
         </div>
       </details>
+      )}
 
       {book.owner ? (
         <section aria-label="Moderación" className="rounded-[22px] border border-borde bg-white p-6">

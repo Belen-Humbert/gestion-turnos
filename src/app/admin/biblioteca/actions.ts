@@ -89,7 +89,7 @@ export async function saveBook(_prev: BookFormState, formData: FormData): Promis
   const [current] = await db
     .select({ coverKey: libraryBooks.coverKey })
     .from(libraryBooks)
-    .where(and(eq(libraryBooks.id, id), user.role === "patient" ? eq(libraryBooks.ownerId, user.id) : undefined))
+    .where(and(eq(libraryBooks.id, id), user.role === "patient" ? eq(libraryBooks.ownerId, user.id) : isNull(libraryBooks.ownerId)))
     .limit(1);
   if (!current) return { error: "El libro no existe.", values };
   await db
@@ -110,7 +110,7 @@ export async function saveBook(_prev: BookFormState, formData: FormData): Promis
 }
 
 // Disponible ↔ prestado.
-// Ana lo hace con cualquier libro; cada paciente, solo con los suyos.
+// Ana, con los libros del consultorio; cada paciente, solo con los suyos.
 export async function setLent(formData: FormData) {
   const user = await requireUser();
   const id = z.string().uuid().safeParse(formData.get("id"));
@@ -119,7 +119,7 @@ export async function setLent(formData: FormData) {
   await db
     .update(libraryBooks)
     .set({ lentAt: lent ? new Date() : null })
-    .where(and(eq(libraryBooks.id, id.data), user.role === "patient" ? eq(libraryBooks.ownerId, user.id) : undefined));
+    .where(and(eq(libraryBooks.id, id.data), user.role === "patient" ? eq(libraryBooks.ownerId, user.id) : isNull(libraryBooks.ownerId)));
   revalidatePath("/admin/biblioteca");
   revalidatePath(`/admin/biblioteca/${id.data}`);
   revalidatePath("/paciente/biblioteca");

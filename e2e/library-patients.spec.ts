@@ -56,6 +56,7 @@ test("biblioteca: libros de pacientes y moderación de Ana", async ({ browser })
   // Ana lo ve como libro de un paciente, con nombre real y usuario, y lo oculta
   await a.goto(`${BASE}/admin/biblioteca/${id}`);
   check("Ana ve nombre real y usuario", (await a.innerText("main")).includes("Lucía Fernández · Luna"));
+  check("Ana no cambia el estado ni edita un libro ajeno", (await a.locator("button:has-text('Marcar como')").count()) === 0 && (await a.locator("summary:has-text('Editar libro')").count()) === 0);
   await a.click("button:has-text('Ocultar libro')");
   check("queda oculto", await waitFor(async () => (await sql(`select hidden_at is not null from library_books where id='${id}'`)) === "t"));
   await p2.goto(`${BASE}/paciente/biblioteca`);
