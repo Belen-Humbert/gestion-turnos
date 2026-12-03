@@ -43,7 +43,7 @@ export function MonthView({ date, events }: { date: string; events: AgendaEvent[
               key={d}
               role="gridcell"
               className={`relative min-h-[72px] border-b border-l border-borde first:border-l-0 md:min-h-[116px] [&:nth-child(7n+1)]:border-l-0 ${
-                inMonth ? "" : "bg-fondo/70"
+                d === today ? "bg-verde-claro" : inMonth ? "" : "bg-fondo/70"
               }`}
             >
               <Link
@@ -52,12 +52,9 @@ export function MonthView({ date, events }: { date: string; events: AgendaEvent[
                 className="absolute inset-0 hover:bg-verde-claro/40"
               />
               <div className="pointer-events-none relative flex flex-col gap-1 p-1.5">
-                <span
-                  className={`flex h-7 w-7 items-center justify-center rounded-full text-sm font-extrabold ${
-                    d === today ? "bg-verde text-white" : inMonth ? "" : "text-suave"
-                  }`}
-                >
-                  {Number(d.slice(8))}
+                <span className="flex h-7 items-center gap-1.5 px-1 text-sm font-extrabold">
+                  <span className={d === today ? "text-verde-oscuro" : inMonth ? "" : "text-suave"}>{Number(d.slice(8))}</span>
+                  {d === today ? <span className="text-xs font-extrabold text-verde-oscuro">Hoy</span> : null}
                 </span>
 
                 <ul className="hidden flex-col gap-1 md:flex">
