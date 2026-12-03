@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { logout } from "@/app/actions";
-import { Logo } from "./logo";
+import { Credit, Logo } from "./logo";
 
 export type NavItem = { href: string; label: string; icon: React.ReactNode; badge?: number };
 
@@ -55,6 +55,7 @@ export function AppShell({
             Cerrar sesión
           </button>
         </form>
+        <Credit />
       </aside>
 
       <main className="flex-1 px-5 pb-28 pt-6 md:px-10 md:pb-10 md:pt-8">

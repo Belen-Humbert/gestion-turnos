@@ -1,4 +1,4 @@
-import { Logo } from "./logo";
+import { Credit, Logo } from "./logo";
 
 export function AuthCard({
   title,
@@ -19,6 +19,7 @@ export function AuthCard({
         <h1 className="text-2xl font-extrabold">{title}</h1>
         {subtitle ? <p className="mt-1 text-[15px] font-semibold text-suave">{subtitle}</p> : null}
         <div className="mt-6">{children}</div>
+        <Credit className="mt-6" />
       </div>
     </main>
   );
