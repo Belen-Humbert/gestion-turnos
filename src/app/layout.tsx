@@ -7,6 +7,8 @@ import "./globals.css";
 import { RegisterServiceWorker } from "@/components/register-sw";
 
 export const metadata: Metadata = {
+  // La app ya está en español: evita que el navegador ofrezca traducirla (y cambie «Vie» por «Vida»).
+  other: { google: "notranslate" },
   title: { default: "Consultorio de Ana", template: "%s · Consultorio de Ana" },
   description: "Gestión de turnos y material para pacientes.",
   applicationName: "Consultorio de Ana",
@@ -22,7 +24,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className="h-full antialiased">
+    <html lang="es-AR" translate="no" className="h-full antialiased">
       <body className="min-h-full flex flex-col">
         {children}
         <RegisterServiceWorker />
