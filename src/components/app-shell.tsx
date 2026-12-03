@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { logout } from "@/app/actions";
-import { CalendarIcon } from "./icons";
+import { Credit, Logo } from "./logo";
 
 export type NavItem = { href: string; label: string; icon: React.ReactNode; badge?: number };
 
@@ -22,9 +22,7 @@ export function AppShell({
     <div className="flex min-h-screen flex-1 flex-col md:flex-row">
       <aside className="hidden w-60 shrink-0 flex-col gap-7 border-r border-borde bg-white px-4 py-7 md:flex">
         <div className="flex items-center gap-3 px-2">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-verde text-white">
-            <CalendarIcon size={22} />
-          </span>
+          <Logo size={40} />
           <div>
             <div className="text-base font-extrabold leading-tight">Consultorio de Ana</div>
             <div className="text-xs font-bold text-suave">{panelLabel}</div>
@@ -57,6 +55,7 @@ export function AppShell({
             Cerrar sesión
           </button>
         </form>
+        <Credit />
       </aside>
 
       <main className="flex-1 px-5 pb-28 pt-6 md:px-10 md:pb-10 md:pt-8">
