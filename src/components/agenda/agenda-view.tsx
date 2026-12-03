@@ -61,11 +61,11 @@ function Grid({ days, events, view }: { days: string[]; events: AgendaEvent[]; v
               key={d}
               href={`/admin?vista=dia&fecha=${d}`}
               className={`flex-1 border-l border-borde px-2 py-2.5 text-center text-sm font-extrabold first-letter:uppercase hover:bg-fondo ${
-                d === today ? "text-verde" : ""
+                d === today ? "bg-verde-claro text-verde-oscuro" : ""
               }`}
             >
               {formatShort(d)}
-              {d === today ? <span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-verde align-middle" /> : null}
+              {d === today ? <span className="ml-1.5 text-xs">Hoy</span> : null}
             </Link>
           ))}
         </div>
@@ -111,8 +111,9 @@ function DayList({ days, events }: { days: string[]; events: AgendaEvent[] }) {
         const list = events.filter((e) => formatDay(e) === d);
         return (
           <section key={d} aria-label={formatLong(d)}>
-            <h2 className={`mb-2 text-base font-extrabold first-letter:uppercase ${d === today ? "text-verde" : ""}`}>
+            <h2 className={`mb-2 text-base font-extrabold first-letter:uppercase ${d === today ? "text-verde-oscuro" : ""}`}>
               <Link href={`/admin?vista=dia&fecha=${d}`}>{formatLong(d)}</Link>
+              {d === today ? <span className="ml-2 rounded-full bg-verde-claro px-2 py-0.5 text-xs">Hoy</span> : null}
             </h2>
             {list.length === 0 ? (
               <p className="rounded-xl border border-dashed border-borde px-3.5 py-3 text-sm font-semibold text-suave">
