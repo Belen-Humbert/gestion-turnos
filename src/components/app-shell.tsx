@@ -33,7 +33,7 @@ export function AppShell({
             <Link
               key={item.href}
               href={item.href}
-              className="flex min-h-[46px] items-center gap-3 rounded-xl px-3 text-[15px] font-bold text-[#44524d] hover:bg-verde-claro hover:text-verde-oscuro"
+              className="flex min-h-[46px] items-center gap-3 rounded-xl px-3 text-[15px] font-bold text-[#44524d] hover:bg-lima-claro hover:text-verde-oscuro"
             >
               {item.icon}
               {item.label}

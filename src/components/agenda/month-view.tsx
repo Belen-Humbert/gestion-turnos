@@ -43,7 +43,7 @@ export function MonthView({ date, events }: { date: string; events: AgendaEvent[
               key={d}
               role="gridcell"
               className={`relative min-h-[72px] border-b border-l border-borde first:border-l-0 md:min-h-[116px] [&:nth-child(7n+1)]:border-l-0 ${
-                d === today ? "bg-verde-claro" : inMonth ? "" : "bg-fondo/70"
+                d === today ? "bg-lima-claro" : inMonth ? "" : "bg-fondo/70"
               }`}
             >
               <Link

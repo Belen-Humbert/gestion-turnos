@@ -11,9 +11,10 @@ export function AuthCard({
 }) {
   return (
     <main className="flex flex-1 items-center justify-center px-5 py-10">
-      <div className="w-full max-w-[420px] rounded-[22px] border border-borde bg-white p-7 shadow-sm">
-        <div className="mb-6 flex items-center gap-3">
-          <Logo size={48} />
+      <div className="w-full max-w-[420px] overflow-hidden rounded-[22px] border border-borde bg-white p-7 shadow-sm">
+        <div aria-hidden="true" className="-mx-7 -mt-7 mb-6 h-1.5 bg-lima" />
+        <div className="mb-6 flex flex-col items-center gap-2 text-center">
+          <Logo size={64} />
           <span className="text-lg font-extrabold leading-tight">Consultorio de Ana</span>
         </div>
         <h1 className="text-2xl font-extrabold">{title}</h1>
