@@ -10,7 +10,6 @@ export const MAX_OPEN_PER_PATIENT = 3;
 // Texto de las normas que ven los pacientes al proponer algo. Ana puede ajustarlo.
 export const COMMUNITY_RULES = [
   "Respeto ante todo: nada que ofenda, discrimine o juzgue a otras personas.",
-  "No publiques datos personales (tuyos ni de otras personas): teléfonos, direcciones, nombres reales.",
   "Compartí cosas útiles o lindas: emprendimientos, eventos, películas, libros, recomendaciones.",
   "Nada engañoso ni peligroso. Ana revisa cada propuesta antes de publicarla.",
   "Lo publicado se muestra durante un mes.",
