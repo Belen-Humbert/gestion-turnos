@@ -6,7 +6,7 @@
   --verde-claro: #ddede9;
   /* Verdes del logo de Ana */
   --lima: #8fbe3f;
-  --lima-claro: #eaf3d6;
+  --lima-claro: #e0efbd;
   --amarillo: #fcefd2;
   --violeta: #ece8f8;
   --violeta-texto: #4f3c98;
@@ -47,4 +47,15 @@ body {
 :focus-visible {
   outline: 3px solid var(--verde);
   outline-offset: 2px;
+}
+
+/* Detalle de marca: una barrita verde lima bajo el título de cada pantalla. */
+main h1::after {
+  content: "";
+  display: block;
+  width: 2.5rem;
+  height: 4px;
+  margin-top: 0.5rem;
+  border-radius: 9999px;
+  background: var(--lima);
 }

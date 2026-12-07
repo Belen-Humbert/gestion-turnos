@@ -5,7 +5,7 @@ import type { Priority } from "@/lib/priorities";
 export function AdminPriorities({ items }: { items: Priority[] }) {
   const pending = items.filter((i) => i.count > 0);
   return (
-    <details open={pending.length > 0} className="group rounded-[22px] border border-borde bg-white">
+    <details open={pending.length > 0} className="group rounded-[22px] border border-l-[5px] border-borde border-l-lima bg-white">
       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 text-[15px] font-extrabold">
         <span>Para revisar hoy</span>
         <span className="text-[13px] font-bold text-suave">{pending.length === 0 ? "Todo al día" : `${pending.length} ${pending.length === 1 ? "tema" : "temas"}`}</span>
