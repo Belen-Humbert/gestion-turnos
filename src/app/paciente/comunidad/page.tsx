@@ -49,7 +49,7 @@ export default async function Page({ searchParams }: PageProps<"/paciente/comuni
             {mine.map((p) => {
               const st = STATUS[p.status];
               return (
-                <li key={p.id} className="flex flex-col gap-2 rounded-[22px] border border-borde bg-white p-5">
+                <li key={p.id} className="flex flex-col gap-2 rounded-[22px] border-2 border-lima bg-lima-claro/40 p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="break-words text-base font-extrabold">{p.title}</h3>
                     <span className={`rounded-full px-3 py-1 text-[13px] font-extrabold ${st.cls}`}>
