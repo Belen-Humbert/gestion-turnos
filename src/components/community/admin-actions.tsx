@@ -1,12 +1,12 @@
 "use client";
 
 import { useActionState } from "react";
-import { approvePost, removePost, renewPost, requestChanges } from "@/app/admin/comunidad/actions";
+import { approvePost, dismissExtension, removePost, renewPost, requestChanges } from "@/app/admin/comunidad/actions";
 import { FormError } from "@/components/form-bits";
 
 const btn = "min-h-11 rounded-xl px-4 text-sm font-extrabold transition";
 
-export function ReviewActions({ id, status, expired }: { id: string; status: "pending" | "changes" | "approved"; expired: boolean }) {
+export function ReviewActions({ id, status, expired, requested }: { id: string; status: "pending" | "changes" | "approved"; expired: boolean; requested: boolean }) {
   const [state, action, busy] = useActionState(requestChanges, undefined);
   return (
     <div className="flex flex-col gap-3 border-t border-borde pt-3">
@@ -20,10 +20,16 @@ export function ReviewActions({ id, status, expired }: { id: string; status: "pe
           <form action={renewPost}>
             <input type="hidden" name="id" value={id} />
             <button className={`${btn} border-[1.5px] border-verde bg-white text-verde-oscuro hover:bg-verde-claro`}>
-              {expired ? "Volver a publicar un mes" : "Renovar un mes"}
+              {expired ? "Volver a publicar un mes" : "Extender un mes"}
             </button>
           </form>
         )}
+        {status === "approved" && requested ? (
+          <form action={dismissExtension}>
+            <input type="hidden" name="id" value={id} />
+            <button className={`${btn} border-[1.5px] border-borde bg-white hover:bg-fondo`}>Descartar pedido</button>
+          </form>
+        ) : null}
         <form action={removePost}>
           <input type="hidden" name="id" value={id} />
           <button className={`${btn} border-[1.5px] border-borde bg-white hover:bg-fondo`}>Eliminar</button>

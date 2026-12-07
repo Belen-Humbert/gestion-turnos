@@ -1,5 +1,5 @@
 import "server-only";
-import { and, count, eq, gt, isNull } from "drizzle-orm";
+import { and, count, eq, gt, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { changeRequests, communityPosts, forumComments, libraryComments, users } from "@/db/schema";
 import { RECENT_DAYS } from "./priorities-rules";
@@ -28,11 +28,19 @@ export async function adminPriorities(): Promise<Priority[]> {
       .from(libraryComments)
       .innerJoin(users, eq(users.id, libraryComments.userId))
       .where(and(isNull(libraryComments.hiddenAt), isNull(libraryComments.adminSeenAt), eq(users.role, "patient"))),
-    db.select({ n: count() }).from(communityPosts).where(eq(communityPosts.status, "pending")),
+    db
+      .select({
+        pending: sql<number>`count(*) filter (where ${communityPosts.status} = 'pending')::int`,
+        extensions: sql<number>`count(*) filter (where ${communityPosts.status} = 'approved' and ${communityPosts.extensionRequestedAt} is not null)::int`,
+      })
+      .from(communityPosts),
   ]);
 
   const reqNew = reqs.filter((r) => r.recent).length;
   const forumNew = forum.filter((r) => r.recent).length;
+  const bookNew = books[0]?.n ?? 0;
+  const pendingPosts = posts[0]?.pending ?? 0;
+  const extensions = posts[0]?.extensions ?? 0;
   return [
     {
       id: "nuevos",
@@ -43,6 +51,17 @@ export async function adminPriorities(): Promise<Priority[]> {
     },
     { id: "reagendar", label: "Cambios de turno por reagendar", count: reqs.length - reqNew, href: "/admin/pedidos" },
     { id: "foro", label: "Mensajes nuevos en el Foro", count: forum.length - forumNew, href: "/admin/foro" },
-    { id: "biblioteca", label: "Biblioteca y Comunidad", count: (books[0]?.n ?? 0) + (posts[0]?.n ?? 0), href: (posts[0]?.n ?? 0) > 0 ? "/admin/comunidad" : "/admin/biblioteca" },
-  ];
+    {
+      id: "biblioteca",
+      label: "Biblioteca y Comunidad",
+      count: bookNew + pendingPosts + extensions,
+      href: pendingPosts > 0 ? "/admin/comunidad" : extensions > 0 ? "/admin/comunidad?tab=extensiones" : "/admin/biblioteca",
+      detail: [
+        bookNew > 0 ? `${bookNew} comentario(s) en libros` : null,
+        pendingPosts > 0 ? `${pendingPosts} propuesta(s) por aprobar` : null,
+        extensions > 0 ? `${extensions} pedido(s) de más tiempo` : null,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    },  ];
 }
