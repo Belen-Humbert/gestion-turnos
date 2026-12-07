@@ -4,6 +4,9 @@
   --verde: #2b6a62;
   --verde-oscuro: #1e4a44;
   --verde-claro: #ddede9;
+  /* Verdes del logo de Ana */
+  --lima: #8fbe3f;
+  --lima-claro: #eaf3d6;
   --amarillo: #fcefd2;
   --violeta: #ece8f8;
   --violeta-texto: #4f3c98;
@@ -20,6 +23,8 @@
   --color-verde: var(--verde);
   --color-verde-oscuro: var(--verde-oscuro);
   --color-verde-claro: var(--verde-claro);
+  --color-lima: var(--lima);
+  --color-lima-claro: var(--lima-claro);
   --color-amarillo: var(--amarillo);
   --color-violeta: var(--violeta);
   --color-violeta-texto: var(--violeta-texto);
