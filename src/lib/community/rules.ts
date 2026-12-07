@@ -27,6 +27,20 @@ export function addOneMonth(from: Date): Date {
   return d;
 }
 
+// El paciente puede pedir más tiempo cuando faltan 7 días o menos (o si ya venció).
+export const EXTENSION_WINDOW_DAYS = 7;
+
+export function canRequestExtension(expiresAt: Date | null, now = new Date()): boolean {
+  if (!expiresAt) return false;
+  return expiresAt.getTime() - now.getTime() <= EXTENSION_WINDOW_DAYS * 24 * 60 * 60 * 1000;
+}
+
+// Al extender, el mes se suma al vencimiento si todavía no pasó (no se pierden los días que sobraban).
+export function extendedExpiry(expiresAt: Date | null, now = new Date()): Date {
+  const base = expiresAt && expiresAt.getTime() > now.getTime() ? expiresAt : now;
+  return addOneMonth(base);
+}
+
 export type PostInput = { title: string; description: string; link: string | null };
 export type PostCheck = { ok: true; value: PostInput } | { ok: false; error: string };
 

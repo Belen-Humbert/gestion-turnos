@@ -372,6 +372,8 @@ export const communityPosts = pgTable(
     expiresAt: timestamp("expires_at", { withTimezone: true }),
     // El autor vio la decisión de Ana (sirve para avisar en el menú).
     authorSeenAt: timestamp("author_seen_at", { withTimezone: true }),
+    // El paciente pidió que Ana extienda el plazo; se borra cuando ella extiende o descarta el pedido.
+    extensionRequestedAt: timestamp("extension_requested_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

@@ -6,7 +6,7 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { communityPosts } from "@/db/schema";
-import { addOneMonth, NOTE_MAX, validatePost } from "@/lib/community/rules";
+import { addOneMonth, extendedExpiry, NOTE_MAX, validatePost } from "@/lib/community/rules";
 import { requireUser } from "@/lib/session";
 
 const refresh = () => {
@@ -48,16 +48,37 @@ export async function requestChanges(_prev: ReviewState, formData: FormData): Pr
   return { ok: "Se le pidieron modificaciones al paciente." };
 }
 
-// Una publicación vencida (o por vencer) vuelve a mostrarse un mes más.
+// Extiende un mes más (se suma al vencimiento si todavía no pasó). Atiende el pedido del paciente, si lo hubo,
+// y le deja un aviso en el menú.
 export async function renewPost(formData: FormData) {
   await requireUser("admin");
   const id = z.string().uuid().safeParse(formData.get("id"));
   if (!id.success) return;
+  const [post] = await db
+    .select({ expiresAt: communityPosts.expiresAt, requested: communityPosts.extensionRequestedAt })
+    .from(communityPosts)
+    .where(and(eq(communityPosts.id, id.data), eq(communityPosts.status, "approved")))
+    .limit(1);
+  if (!post) return;
   const now = new Date();
   await db
     .update(communityPosts)
-    .set({ approvedAt: now, expiresAt: addOneMonth(now), updatedAt: now })
-    .where(and(eq(communityPosts.id, id.data), eq(communityPosts.status, "approved")));
+    .set({
+      expiresAt: extendedExpiry(post.expiresAt, now),
+      extensionRequestedAt: null,
+      authorSeenAt: post.requested ? null : undefined,
+      updatedAt: now,
+    })
+    .where(eq(communityPosts.id, id.data));
+  refresh();
+}
+
+// Ana no extiende: se borra el pedido y la publicación vence en su fecha.
+export async function dismissExtension(formData: FormData) {
+  await requireUser("admin");
+  const id = z.string().uuid().safeParse(formData.get("id"));
+  if (!id.success) return;
+  await db.update(communityPosts).set({ extensionRequestedAt: null, updatedAt: new Date() }).where(eq(communityPosts.id, id.data));
   refresh();
 }
 

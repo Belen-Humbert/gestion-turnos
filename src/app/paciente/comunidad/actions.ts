@@ -2,11 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { and, count, eq, gt, inArray } from "drizzle-orm";
+import { and, count, eq, gt, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { communityPosts } from "@/db/schema";
-import { MAX_OPEN_PER_PATIENT, validatePost } from "@/lib/community/rules";
+import { canRequestExtension, MAX_OPEN_PER_PATIENT, validatePost } from "@/lib/community/rules";
 import { participationError } from "@/lib/participation";
 import { requireUser } from "@/lib/session";
 
@@ -65,5 +65,25 @@ export async function deleteMyPost(formData: FormData) {
   if (!id.success) return;
   await db.delete(communityPosts).where(and(eq(communityPosts.id, id.data), eq(communityPosts.authorId, user.id)));
   revalidatePath("/paciente", "layout");
+  revalidatePath("/admin", "layout");
+}
+
+// El paciente pide que Ana extienda el plazo de algo que publicó. Ana ve el pedido en su panel y extiende solo los pedidos.
+export async function requestExtension(formData: FormData) {
+  const user = await requireUser("patient");
+  const id = z.string().uuid().safeParse(formData.get("id"));
+  if (!id.success) return;
+  if (await participationError(user, "community")) return;
+  const [post] = await db
+    .select({ expiresAt: communityPosts.expiresAt })
+    .from(communityPosts)
+    .where(and(eq(communityPosts.id, id.data), eq(communityPosts.authorId, user.id), eq(communityPosts.status, "approved"), isNull(communityPosts.extensionRequestedAt)))
+    .limit(1);
+  if (!post || !canRequestExtension(post.expiresAt)) return;
+  await db
+    .update(communityPosts)
+    .set({ extensionRequestedAt: new Date() })
+    .where(and(eq(communityPosts.id, id.data), eq(communityPosts.authorId, user.id), eq(communityPosts.status, "approved")));
+  revalidatePath("/paciente/comunidad");
   revalidatePath("/admin", "layout");
 }

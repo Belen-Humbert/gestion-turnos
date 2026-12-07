@@ -19,6 +19,7 @@ export type CommunityPostView = {
   expired: boolean;
   createdAt: Date;
   authorSeen: boolean;
+  extensionRequestedAt: Date | null;
 };
 
 const cols = {
@@ -32,6 +33,7 @@ const cols = {
   approvedAt: communityPosts.approvedAt,
   expiresAt: communityPosts.expiresAt,
   authorSeenAt: communityPosts.authorSeenAt,
+  extensionRequestedAt: communityPosts.extensionRequestedAt,
   createdAt: communityPosts.createdAt,
   name: users.name,
   alias: users.alias,
@@ -49,6 +51,7 @@ type Row = {
   approvedAt: Date | null;
   expiresAt: Date | null;
   authorSeenAt: Date | null;
+  extensionRequestedAt: Date | null;
   createdAt: Date;
   name: string;
   alias: string | null;
@@ -72,6 +75,7 @@ function toView(r: Row, viewer: { id: string; role: "admin" | "patient" }, now =
     expired: r.status === "approved" && r.expiresAt !== null && r.expiresAt.getTime() <= now.getTime(),
     createdAt: r.createdAt,
     authorSeen: r.authorSeenAt !== null,
+    extensionRequestedAt: r.extensionRequestedAt,
   };
 }
 
@@ -98,7 +102,7 @@ export async function listMyPosts(viewer: { id: string; role: "admin" | "patient
   return rows.map((r) => toView(r, viewer));
 }
 
-export type AdminTab = "pendientes" | "cambios" | "publicadas" | "vencidas";
+export type AdminTab = "pendientes" | "cambios" | "extensiones" | "publicadas" | "vencidas";
 
 // Panel de Ana, con la identidad real y el nombre de usuario de cada autor.
 export async function listPostsForAdmin(tab: AdminTab, viewer: { id: string; role: "admin" }): Promise<CommunityPostView[]> {
@@ -108,7 +112,9 @@ export async function listPostsForAdmin(tab: AdminTab, viewer: { id: string; rol
       ? eq(communityPosts.status, "pending")
       : tab === "cambios"
         ? eq(communityPosts.status, "changes")
-        : tab === "publicadas"
+        : tab === "extensiones"
+          ? and(eq(communityPosts.status, "approved"), isNotNull(communityPosts.extensionRequestedAt))
+          : tab === "publicadas"
           ? and(eq(communityPosts.status, "approved"), gt(communityPosts.expiresAt, now))
           : and(eq(communityPosts.status, "approved"), lte(communityPosts.expiresAt, now));
   const rows = await db
@@ -116,21 +122,24 @@ export async function listPostsForAdmin(tab: AdminTab, viewer: { id: string; rol
     .from(communityPosts)
     .innerJoin(users, eq(users.id, communityPosts.authorId))
     .where(where)
-    .orderBy(tab === "pendientes" ? communityPosts.createdAt : desc(communityPosts.updatedAt));
+    .orderBy(
+      tab === "pendientes" ? communityPosts.createdAt : tab === "extensiones" ? communityPosts.extensionRequestedAt : desc(communityPosts.updatedAt),
+    );
   return rows.map((r) => toView(r, viewer, now));
 }
 
-export async function adminCounts(): Promise<{ pendientes: number; cambios: number; publicadas: number; vencidas: number }> {
+export async function adminCounts(): Promise<{ pendientes: number; cambios: number; extensiones: number; publicadas: number; vencidas: number }> {
   const now = new Date();
   const [row] = await db
     .select({
       pendientes: sql<number>`count(*) filter (where ${communityPosts.status} = 'pending')::int`,
       cambios: sql<number>`count(*) filter (where ${communityPosts.status} = 'changes')::int`,
+      extensiones: sql<number>`count(*) filter (where ${communityPosts.status} = 'approved' and ${communityPosts.extensionRequestedAt} is not null)::int`,
       publicadas: sql<number>`count(*) filter (where ${communityPosts.status} = 'approved' and ${communityPosts.expiresAt} > ${now})::int`,
       vencidas: sql<number>`count(*) filter (where ${communityPosts.status} = 'approved' and ${communityPosts.expiresAt} <= ${now})::int`,
     })
     .from(communityPosts);
-  return row ?? { pendientes: 0, cambios: 0, publicadas: 0, vencidas: 0 };
+  return row ?? { pendientes: 0, cambios: 0, extensiones: 0, publicadas: 0, vencidas: 0 };
 }
 
 export async function getPost(id: string) {

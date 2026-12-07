@@ -8,9 +8,10 @@ import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Comunidad" };
 
-const TABS: { id: AdminTab; label: string; key: "pendientes" | "cambios" | "publicadas" | "vencidas"; empty: string }[] = [
+const TABS: { id: AdminTab; label: string; key: "pendientes" | "cambios" | "extensiones" | "publicadas" | "vencidas"; empty: string }[] = [
   { id: "pendientes", label: "Pendientes", key: "pendientes", empty: "No hay publicaciones esperando revisión." },
   { id: "cambios", label: "Con cambios pedidos", key: "cambios", empty: "No hay publicaciones esperando correcciones." },
+  { id: "extensiones", label: "Piden más tiempo", key: "extensiones", empty: "No hay pedidos de más tiempo." },
   { id: "publicadas", label: "Publicadas", key: "publicadas", empty: "Todavía no hay publicaciones vigentes." },
   { id: "vencidas", label: "Vencidas", key: "vencidas", empty: "No hay publicaciones vencidas." },
 ];
@@ -62,10 +63,15 @@ export default async function Page({ searchParams }: PageProps<"/admin/comunidad
                 </header>
                 <p className="whitespace-pre-wrap break-words text-[15px] font-semibold leading-relaxed">{p.description}</p>
                 {p.link ? <PostLink link={p.link} /> : null}
+                {p.extensionRequestedAt ? (
+                  <p className="rounded-xl bg-lima-claro p-3 text-sm font-bold text-verde-oscuro">
+                    El paciente pidió más tiempo el {formatDate(p.extensionRequestedAt)}.
+                  </p>
+                ) : null}
                 {p.status === "changes" && p.moderatorNote ? (
                   <p className="rounded-xl bg-amarillo-claro p-3 text-sm font-semibold">Pediste: {p.moderatorNote}</p>
                 ) : null}
-                <ReviewActions id={p.id} status={p.status} expired={p.expired} />
+                <ReviewActions id={p.id} status={p.status} expired={p.expired} requested={p.extensionRequestedAt !== null} />
               </article>
             </li>
           ))}
