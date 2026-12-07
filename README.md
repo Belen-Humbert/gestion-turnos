@@ -5,11 +5,15 @@ Hecha por [Sushi Software Studio](https://sushisoftwarestudio.com.ar).
 
 **Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · PostgreSQL · Drizzle ORM.
 
+## Documentación
+Todo está en [`docs/`](docs/README.md): casos de uso, diagramas de clases, manuales (Ana y pacientes), arquitectura, privacidad, guion de demo y puesta en producción.
+
 ## Estado
 
 - [x] Paso 1: base del proyecto, PWA, base de datos, login por invitación y roles (administradora / paciente).
 - [~] Paso 2: pacientes ✅ (importación CSV pendiente) · agenda ✅ (citas, otros eventos, repetición semanal, editar y cancelar, sin superposición) · notas privadas en el perfil del paciente ✅ (solo el administrador; incluye las notas de las citas del calendario).
 - [x] Paso 3: vista del paciente ✅ (ver turno, confirmar asistencia, pedir cambio por mensaje) y panel «Pedidos» del administrador con contador.
+- [x] Después de la demo: calendario de 24 h, pagos por turno, Biblioteca (con libros de pacientes), Privacidad (nombre de usuario y secciones opcionales), Comunidad moderada, panel «Para revisar hoy».
 - [x] Paso 4: recordatorios (push + email 24 h y 2 h antes) y botón de WhatsApp manual.
 - [~] Paso 5: foro ✅ (publicaciones con audios, imágenes, documentos y enlaces; comentarios con solo el nombre de pila; moderación). Falta conectar el almacenamiento definitivo (ver «Foro»).
 
@@ -114,7 +118,7 @@ Correrlas: `npm run e2e` (tarda unos 2 minutos). Para una sola: `npm run e2e -- 
 - Cuando agregues una pantalla o una regla nueva, sumá su comprobación al flujo que corresponda en `e2e/*.spec.ts` (`check("qué debe pasar", condición)`).
 
 ## Demo
-`npm run seed:showcase` carga datos de demostración completos (pacientes, agenda de la semana, foro con archivos, comentarios, corazones y respuestas) y `npm run seed:showcase -- --reset` los borra. Solo para desarrollo. El recorrido sugerido para mostrársela a Ana está en `docs/guion-demo.md`.
+`npm run seed:showcase` carga datos de demostración completos (pacientes, agenda de la semana, foro con archivos, comentarios, corazones y respuestas) y `npm run seed:showcase -- --reset` los borra. Solo para desarrollo. El recorrido sugerido para mostrársela a Ana está en `docs/06-guion-demo.md`.
 
 ## Pendientes conocidos
 - Poner la app en línea: hosting y base de datos, dominio, HTTPS, variables de entorno (ver `.env.example`), tarea programada de recordatorios (`/api/cron/reminders`).
