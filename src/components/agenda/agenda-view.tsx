@@ -38,12 +38,12 @@ function EventBlock({ e, startMin }: { e: AgendaEvent; startMin: number }) {
 
 function Grid({ days, events, view }: { days: string[]; events: AgendaEvent[]; view: "semana" | "dia" }) {
   const today = todayYmd();
-  // La grilla cubre las 24 h. Se abre posicionada en el horario habitual (o antes, si hay eventos más temprano).
-  const startHour = 0;
+  // La grilla va de las 6 a las 24 h (la última fila es la de las 23). Si algún evento quedara fuera, la grilla se estira para no esconderlo.
+  const earliest = events.length ? Math.floor(Math.min(...events.map((e) => toMin(dateToHm(e.startsAt)))) / 60) : 8;
+  const startHour = Math.min(6, earliest);
   const endHour = 24;
-  const startMin = 0;
-  const firstHour = events.length ? Math.floor(Math.min(...events.map((e) => toMin(dateToHm(e.startsAt)))) / 60) : 8;
-  const scrollTo = Math.max(0, Math.min(7, firstHour - 1)) * HOUR_PX;
+  const startMin = startHour * 60;
+  const scrollTo = Math.max(0, Math.min(3, earliest - 1 - startHour)) * HOUR_PX;
   const hours = Array.from({ length: endHour - startHour }, (_, i) => startHour + i);
   const height = hours.length * HOUR_PX;
 
