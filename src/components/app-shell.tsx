@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { logout } from "@/app/actions";
 import { Credit, Logo } from "./logo";
+import { NavLink } from "./nav-link";
 
 export type NavItem = { href: string; label: string; icon: React.ReactNode; badge?: number };
 
@@ -30,15 +30,11 @@ export function AppShell({
         </div>
         <nav aria-label="Secciones" className="flex flex-col gap-1">
           {nav.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="flex min-h-[46px] items-center gap-3 rounded-xl px-3 text-[15px] font-bold text-[#44524d] hover:bg-lima-claro hover:text-verde-oscuro"
-            >
+            <NavLink key={item.href} href={item.href} variant="side">
               {item.icon}
               {item.label}
               <Badge n={item.badge} />
-            </Link>
+            </NavLink>
           ))}
         </nav>
         <div className="mt-auto flex items-center gap-3 border-t border-borde px-2 pt-3">
@@ -75,17 +71,13 @@ export function AppShell({
         className="fixed inset-x-0 bottom-0 flex justify-around border-t border-borde bg-white px-3 pb-3 pt-2 md:hidden"
       >
         {nav.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            className="flex min-h-12 min-w-[72px] flex-col items-center justify-center gap-0.5 text-xs font-bold text-suave"
-          >
+          <NavLink key={item.href} href={item.href} variant="bottom">
             <span className="relative">
               {item.icon}
               <Badge n={item.badge} floating />
             </span>
             {item.label}
-          </Link>
+          </NavLink>
         ))}
       </nav>
     </div>
