@@ -33,6 +33,16 @@ test("motivos, herramientas y alta por motivo", async ({ browser }) => {
     (await sql(`select count(*) from patient_reasons pr join consultation_reasons r on r.id=pr.reason_id where pr.patient_id='${pid}' and r.name='${motivo}'`)) === "1",
   );
 
+  // un turno ya realizado (hace 3 y 10 días) para ligar el registro
+  await sql(`delete from events where patient_id in (select id from users where name like 'Clara Consulta%')`);
+  for (const d of [3, 10]) {
+    await sql(
+      `insert into events(kind,patient_id,starts_at,ends_at) values ('appointment','${pid}', now() - interval '${d} days', now() - interval '${d} days' + interval '50 minutes')`,
+    );
+  }
+  await a.reload();
+  check("avisa las consultas sin registrar", (await a.content()).includes("Hay 2 consultas sin registrar."));
+
   // el menú «De tu lista» muestra el motivo ya agregado, deshabilitado
   await a.click("section[aria-label='Motivo de consulta'] button[aria-haspopup=listbox]");
   check(
@@ -42,7 +52,7 @@ test("motivos, herramientas y alta por motivo", async ({ browser }) => {
 
   // registro de consulta: motivo + herramienta nueva + nota
   await a.reload();
-  await a.click("section[aria-label='Notas privadas'] button[aria-haspopup=listbox]");
+  await a.click("section[aria-label='Notas privadas'] button[aria-label^='Motivo de esta consulta']");
   await a.click(`[role=option]:has-text('${motivo}')`);
   await a.fill("input[name=newTools]", herr);
   await a.fill("#body", "Trabajamos la respiración.");
@@ -50,6 +60,11 @@ test("motivos, herramientas y alta por motivo", async ({ browser }) => {
   await a.waitForSelector("text=Nota guardada.");
   await a.reload();
   const txt = await a.innerText("section[aria-label='Notas privadas']");
+  check(
+    "el registro quedó ligado al turno más reciente",
+    (await sql(`select e.starts_at > now() - interval '4 days' from patient_notes n join events e on e.id=n.event_id where n.patient_id='${pid}' and n.body like 'Trabajamos%'`)) === "t",
+  );
+  check("la nota muestra la fecha de la consulta", txt.includes("Consulta del"));
   check("la nota muestra motivo y herramienta", txt.includes(`Motivo: ${motivo}`) && txt.includes(herr));
   const resumen = await a.innerText("section[aria-label='Herramientas utilizadas']");
   check("resumen de herramientas con conteo", resumen.includes(herr) && resumen.includes("1"));

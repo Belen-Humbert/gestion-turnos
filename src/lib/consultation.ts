@@ -1,5 +1,5 @@
 import "server-only";
-import { asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { consultationReasons, patientDischarges, patientNoteTools, patientNotes, patientReasons, therapeuticTools } from "@/db/schema";
 import { type CleanName } from "@/lib/consultation-rules";
@@ -72,4 +72,13 @@ export async function noteExtras(noteIds: string[]): Promise<Map<string, { reaso
 
 export async function listDischarges(patientId: string) {
   return db.select().from(patientDischarges).where(eq(patientDischarges.patientId, patientId)).orderBy(desc(patientDischarges.dischargedAt));
+}
+
+// Turnos de este paciente que ya tienen su registro de consulta.
+export async function registeredEventIds(patientId: string): Promise<Set<string>> {
+  const rows = await db
+    .select({ id: patientNotes.eventId })
+    .from(patientNotes)
+    .where(and(eq(patientNotes.patientId, patientId), isNotNull(patientNotes.eventId)));
+  return new Set(rows.flatMap((r) => (r.id ? [r.id] : [])));
 }

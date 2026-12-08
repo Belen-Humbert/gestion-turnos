@@ -8,7 +8,7 @@ import { CoinIcon } from "@/components/icons";
 import { PAYMENT_LABEL } from "@/lib/payments";
 import { dateToHm, dateToYmd, formatLong } from "@/lib/dates";
 import { listPatientNotes } from "@/lib/notes";
-import { listDischarges, listPatientReasons, listReasons, listTools, noteExtras, toolUsage } from "@/lib/consultation";
+import { listDischarges, listPatientReasons, listReasons, listTools, noteExtras, registeredEventIds, toolUsage } from "@/lib/consultation";
 import { getPatient } from "@/lib/patients";
 import { requireUser } from "@/lib/session";
 import { NotesSection } from "./notes";
@@ -28,21 +28,25 @@ export default async function PatientPage({ params }: PageProps<"/admin/paciente
   const patient = await getPatient(id);
   if (!patient) notFound();
   const rawNotes = await listPatientNotes(patient.id);
-  const [extras, patientReasons, allReasons, allTools, usage, discharges] = await Promise.all([
+  const [extras, patientReasons, allReasons, allTools, usage, discharges, registered, pastForNotes] = await Promise.all([
     noteExtras(rawNotes.flatMap((n) => (n.noteId ? [n.noteId] : []))),
     listPatientReasons(patient.id),
     listReasons(),
     listTools(),
     toolUsage(patient.id),
     listDischarges(patient.id),
+    registeredEventIds(patient.id),
+    pastAppointments(patient.id, 30),
   ]);
+  const turnos = pastForNotes.map((t) => ({ id: t.id, label: `${formatLong(dateToYmd(t.startsAt))} · ${dateToHm(t.startsAt)}`.replace(/^./, (c) => c.toUpperCase()), done: registered.has(t.id) }));
   const notes = rawNotes.map((n) => ({
     key: n.key,
     source: n.source,
     noteId: n.noteId,
     eventId: n.eventId,
     body: n.body,
-    dateLabel: noteDate.format(n.date),
+    dateLabel: noteDate.format(n.createdAt ?? n.date),
+    sessionLabel: n.sessionAt ? noteDate.format(n.sessionAt) : null,
     reason: n.noteId ? extras.get(n.noteId)?.reason : null,
     tools: n.noteId ? extras.get(n.noteId)?.tools : [],
   }));
@@ -159,7 +163,7 @@ export default async function PatientPage({ params }: PageProps<"/admin/paciente
         </section>
       ) : null}
 
-      <NotesSection patientId={patient.id} notes={notes} reasons={patientReasons} tools={allTools} />
+      <NotesSection patientId={patient.id} notes={notes} reasons={patientReasons} tools={allTools} turnos={turnos} />
 
       <section aria-label="Datos del paciente" className="rounded-[22px] border border-borde bg-white p-6">
         <h2 className="mb-4 text-lg font-extrabold">Datos</h2>

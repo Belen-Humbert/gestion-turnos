@@ -13,6 +13,7 @@ export type NoteView = {
   eventId?: string;
   body: string;
   dateLabel: string;
+  sessionLabel?: string | null;
   reason?: string | null;
   tools?: string[];
 };
@@ -28,7 +29,8 @@ function Lock() {
   );
 }
 
-export function NotesSection({ patientId, notes, reasons, tools }: { patientId: string; notes: NoteView[]; reasons: Option[]; tools: Option[] }) {
+export function NotesSection({ patientId, notes, reasons, tools, turnos }: { patientId: string; notes: NoteView[]; reasons: Option[]; tools: Option[]; turnos: { id: string; label: string; done: boolean }[] }) {
+  const pending = turnos.filter((t) => !t.done);
   const [state, action] = useActionState(addNote, undefined);
   return (
     <section aria-label="Notas privadas" className="rounded-[22px] border border-borde bg-white p-6">
@@ -50,6 +52,23 @@ export function NotesSection({ patientId, notes, reasons, tools }: { patientId: 
           placeholder="Escribí una nota sobre este paciente"
           className="rounded-xl border-[1.5px] border-borde bg-fondo px-3.5 py-2.5 text-[15px] font-semibold"
         />
+        {turnos.length > 0 ? (
+          <div className="flex flex-col gap-1 text-sm font-extrabold">
+            Consulta (turno)
+            <SelectList
+              name="eventId"
+              label="Turno de la consulta"
+              placeholder="Sin turno (nota suelta)"
+              defaultValue={pending[0]?.id ?? ""}
+              options={turnos.map((t) => ({ value: t.id, label: t.label, disabled: t.done, hint: t.done ? "con registro" : undefined }))}
+            />
+            {pending.length > 0 ? (
+              <span className="text-xs font-semibold text-suave">
+                {pending.length === 1 ? "Hay 1 consulta sin registrar." : `Hay ${pending.length} consultas sin registrar.`}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
         {reasons.length > 0 ? (
           <div className="flex flex-col gap-1 text-sm font-extrabold">
             Motivo de esta consulta (opcional)
@@ -100,7 +119,7 @@ function NoteCard({ note }: { note: NoteView }) {
     <article className="rounded-xl bg-fondo px-3.5 py-3">
       <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-bold text-suave">
-          {note.dateLabel}
+          {note.sessionLabel ? `Consulta del ${note.sessionLabel} · registrado el ${note.dateLabel}` : note.dateLabel}
           {note.source === "event" ? (
             <>
               {" · "}

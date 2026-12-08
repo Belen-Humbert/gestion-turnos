@@ -163,9 +163,14 @@ export const patientNotes = pgTable(
     body: text("body").notNull().default(""),
     // Motivo de consulta al que corresponde este registro (opcional).
     reasonId: uuid("reason_id").references((): AnyPgColumn => consultationReasons.id, { onDelete: "set null" }),
+    // Turno al que corresponde el registro (seguimiento de esa consulta). Un turno tiene como máximo un registro.
+    eventId: uuid("event_id").references((): AnyPgColumn => events.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("patient_notes_patient_idx").on(t.patientId, t.createdAt)],
+  (t) => [
+    index("patient_notes_patient_idx").on(t.patientId, t.createdAt),
+    uniqueIndex("patient_notes_event_uq").on(t.eventId).where(sql`${t.eventId} is not null`),
+  ],
 );
 
 // Lista de motivos de consulta de Ana (ansiedad, duelo…). nameKey evita repetidos por tildes o mayúsculas.
