@@ -49,7 +49,7 @@ export default async function Page({
               key={f.key}
               href={`/paciente/foro?tipo=${f.key}`}
               aria-current={filter === f.key ? "page" : undefined}
-              className={`${chip} ${filter === f.key ? "border-verde bg-verde text-white" : "border-borde bg-white hover:border-verde"}`}
+              className={`${chip} ${filter === f.key ? "border-verde bg-verde text-white" : "border-borde bg-white hover:border-lima hover:bg-lima-claro"}`}
             >
               <TypeIcon type={f.key} size={18} />
               {f.label}

@@ -71,7 +71,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/foro">) {
                 className="min-h-12 w-full rounded-xl border-[1.5px] border-borde bg-white pl-11 pr-3 text-[15px] font-semibold"
               />
             </label>
-            <button className="min-h-12 rounded-xl bg-verde px-5 text-sm font-extrabold text-white hover:bg-verde-oscuro">
+            <button className="min-h-12 rounded-xl border-[1.5px] border-lima bg-lima-claro px-5 text-sm font-extrabold text-verde-oscuro hover:brightness-95">
               Buscar
             </button>
           </div>
@@ -89,7 +89,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/foro">) {
                   defaultChecked={filters.includes(f.key)}
                   className="peer sr-only"
                 />
-                <span className="flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-borde bg-white px-4 text-sm font-extrabold hover:border-verde peer-checked:border-verde peer-checked:bg-verde peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2">
+                <span className="flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-borde bg-white px-4 text-sm font-extrabold hover:border-lima hover:bg-lima-claro peer-checked:border-verde peer-checked:bg-verde peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2">
                   <TypeIcon type={f.key} size={18} />
                   {f.label}
                 </span>
