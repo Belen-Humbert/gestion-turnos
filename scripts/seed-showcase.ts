@@ -6,7 +6,7 @@ import path from "node:path";
 import { deflateSync } from "node:zlib";
 import { eq, inArray, like, or } from "drizzle-orm";
 import { db, pool } from "../src/db";
-import { changeRequests, events, forumAttachments, forumComments, libraryComments, communityPosts, forumPosts, invitations, patientNotes, sessions, users } from "../src/db/schema";
+import { changeRequests, events, forumAttachments, forumComments, libraryComments, communityPosts, forumPosts, invitations, consultationReasons, therapeuticTools, patientNotes, patientNoteTools, patientReasons, patientDischarges, sessions, users } from "../src/db/schema";
 import { addDays, localToDate, mondayOf, snapToWeekday, todayYmd } from "../src/lib/dates";
 import { hashPassword } from "../src/lib/password";
 
@@ -130,6 +130,8 @@ async function reset() {
   await db.delete(communityPosts).where(eq(communityPosts.title, "Jornada de bienestar en el consultorio"));
   await db.delete(changeRequests).where(inArray(changeRequests.patientId, ids));
   await db.delete(patientNotes).where(inArray(patientNotes.patientId, ids));
+  await db.delete(patientReasons).where(inArray(patientReasons.patientId, ids));
+  await db.delete(patientDischarges).where(inArray(patientDischarges.patientId, ids));
   await db.delete(events).where(inArray(events.patientId, ids));
   await db.delete(sessions).where(inArray(sessions.userId, ids));
   await db.delete(invitations).where(inArray(invitations.userId, ids));
@@ -185,6 +187,24 @@ async function main() {
     { patientId: ids[0], body: "Prefiere turnos a la mañana. Confirmar siempre por email." },
     { patientId: ids[1], body: "Llegar 10 minutos antes: viene desde otra ciudad." },
   ]);
+
+  // Motivos de consulta y un registro con herramientas terapéuticas.
+  await db.insert(consultationReasons).values([{ name: "Ansiedad", nameKey: "ansiedad" }, { name: "Duelo", nameKey: "duelo" }]).onConflictDoNothing();
+  await db.insert(therapeuticTools).values([{ name: "Respiración", nameKey: "respiracion" }, { name: "Diario emocional", nameKey: "diario emocional" }]).onConflictDoNothing();
+  const byKey = async (t: typeof consultationReasons | typeof therapeuticTools, key: string) =>
+    (await db.select({ id: t.id }).from(t).where(eq(t.nameKey, key)).limit(1))[0].id;
+  const [ansiedad, duelo, respiracion, diario] = [
+    await byKey(consultationReasons, "ansiedad"),
+    await byKey(consultationReasons, "duelo"),
+    await byKey(therapeuticTools, "respiracion"),
+    await byKey(therapeuticTools, "diario emocional"),
+  ];
+  await db.insert(patientReasons).values([
+    { patientId: ids[0], reasonId: ansiedad },
+    { patientId: ids[1], reasonId: duelo },
+  ]).onConflictDoNothing();
+  const [reg] = await db.insert(patientNotes).values({ patientId: ids[0], body: "Practicamos respiración 4-7-8. Lo notó útil para dormir.", reasonId: ansiedad }).returning({ id: patientNotes.id });
+  await db.insert(patientNoteTools).values([{ noteId: reg.id, toolId: respiracion }, { noteId: reg.id, toolId: diario }]);
 
   // Foro: tres publicaciones con material, comentarios, corazones y respuestas.
   const ago = (days: number, hour = 10) => new Date(Date.now() - days * 86400000 - (new Date().getHours() - hour) * 3600000);

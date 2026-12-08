@@ -96,11 +96,13 @@ export function DischargeToggle({
   discharged,
   name,
   futureTurnos,
+  reasons,
 }: {
   patientId: string;
   discharged: boolean;
   name: string;
   futureTurnos: number;
+  reasons: { id: string; name: string }[];
 }) {
   const [state, action] = useActionState(setPatientDischarged, undefined);
   return (
@@ -109,12 +111,29 @@ export function DischargeToggle({
       onSubmit={(e) => {
         if (discharged) return;
         const extra = futureTurnos > 0 ? ` Tiene ${futureTurnos} ${futureTurnos === 1 ? "turno" : "turnos"} en la agenda: seguirán ahí hasta que los canceles.` : "";
-        if (!window.confirm(`¿Dar de alta a ${name}? Conserva su cuenta para la comunidad, pero ya no se le agendan turnos.${extra}`)) e.preventDefault();
+        if (!window.confirm(`¿Dar de alta a ${name} por el motivo elegido? Conserva su cuenta y su historial, pero ya no se le agendan turnos.${extra}`)) e.preventDefault();
       }}
       className="flex flex-col gap-3"
     >
       <input type="hidden" name="id" value={patientId} />
       <input type="hidden" name="discharged" value={discharged ? "false" : "true"} />
+      {!discharged && reasons.length > 0 ? (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-1 text-sm font-extrabold">Alta por el motivo de consulta:</legend>
+          {reasons.map((r) => (
+            <label key={r.id} className="flex min-h-11 cursor-pointer items-center gap-2.5 text-[15px] font-bold">
+              <input type="checkbox" name="reasonId" value={r.id} defaultChecked className="h-5 w-5 accent-[#2b6a62]" />
+              {r.name}
+            </label>
+          ))}
+        </fieldset>
+      ) : null}
+      {discharged ? (
+        <label className="flex flex-col gap-1 text-sm font-extrabold">
+          ¿Vuelve por otro motivo? (opcional)
+          <input name="newReasons" maxLength={120} placeholder="Si es el mismo, dejalo vacío" className="h-12 rounded-xl border-[1.5px] border-borde bg-white px-3 text-[15px] font-semibold" />
+        </label>
+      ) : null}
       <FormError message={state?.error} />
       {state?.ok ? (
         <p role="status" className="rounded-xl bg-verde-claro px-3.5 py-2.5 text-sm font-extrabold text-verde-oscuro">

@@ -243,9 +243,22 @@ test("pacientes: celular obligatorio, sin email, ingreso con celular y alta", as
   await a.click(`text=${name}`);
   await a.waitForURL(/\/admin\/pacientes\/[0-9a-f-]{36}$/);
   const pid = a.url().split("/").pop();
+  // sin motivo de consulta cargado no se puede dar de alta
+  a.once("dialog", (d) => d.accept());
+  await a.click("button:has-text('Dar de alta')");
+  await a.waitForSelector("text=Cargá primero el motivo de consulta");
+  check("no se da de alta sin motivo", (await sql(`select discharged_at is null from users where id='${pid}'`)) === "t");
+  await a.fill("input[name=newReasons]", "Ansiedad");
+  await a.click("button:has-text('Agregar')");
+  await a.waitForSelector("text=Motivo guardado.");
+  await a.reload();
   a.once("dialog", (d) => d.accept());
   await a.click("button:has-text('Dar de alta')");
   await a.waitForSelector("text=Paciente dado de alta");
+  check(
+    "el alta anota el motivo",
+    (await sql(`select reasons[1] from patient_discharges where patient_id='${pid}'`)) === "Ansiedad",
+  );
   check("queda dado de alta", (await sql(`select discharged_at is not null from users where id='${pid}'`)) === "t");
   await a.goto(`${BASE}/admin/pacientes?estado=alta`);
   check("aparece en «Dados de alta»", (await a.content()).includes(name));
@@ -264,6 +277,10 @@ test("pacientes: celular obligatorio, sin email, ingreso con celular y alta", as
   await a.click("button:has-text('Reabrir tratamiento')");
   await a.waitForSelector("text=Tratamiento reabierto");
   check("reabre el tratamiento", (await sql(`select discharged_at is null from users where id='${pid}'`)) === "t");
+  check(
+    "la reapertura queda en el historial de altas",
+    (await sql(`select reopened_at is not null from patient_discharges where patient_id='${pid}'`)) === "t",
+  );
   await ctx.close();
   await pc.close();
 });
