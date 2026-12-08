@@ -76,8 +76,8 @@ export default async function PatientPage({ params }: PageProps<"/admin/paciente
                 <li key={e.id} className="flex flex-wrap gap-2">
                   <Link
                     href={`/admin/agenda/${e.id}`}
-                    className={`flex min-h-12 min-w-0 flex-1 items-center justify-between gap-3 rounded-xl px-3.5 py-2 text-[15px] font-extrabold transition duration-150 motion-safe:hover:scale-[1.02] hover:shadow-md hover:ring-2 hover:ring-lima ${
-                      e.confirmedAt ? "bg-lima-claro text-verde-oscuro" : "bg-amarillo text-[#5e3f00]"
+                    className={`flex min-h-12 min-w-0 flex-1 items-center justify-between gap-3 rounded-xl px-3.5 py-2 text-[15px] font-extrabold transition duration-150 motion-safe:hover:scale-[1.02] hover:shadow-md hover:ring-2 ${
+                      e.confirmedAt ? "bg-lima-claro text-verde-oscuro hover:ring-lima" : "bg-amarillo text-[#5e3f00] hover:ring-[#c58a00]"
                     }`}
                   >
                     <span className="first-letter:uppercase">
@@ -115,8 +115,8 @@ export default async function PatientPage({ params }: PageProps<"/admin/paciente
               <li key={t.id}>
                 <Link
                   href={`/admin/agenda/${t.id}`}
-                  className={`flex min-h-12 items-center justify-between gap-3 rounded-xl px-3.5 py-2 text-[15px] font-bold transition duration-150 motion-safe:hover:scale-[1.02] hover:shadow-md hover:ring-2 hover:ring-lima ${
-                    t.paymentStatus === "pending" ? "bg-amarillo text-[#5e3f00]" : "bg-fondo"
+                  className={`flex min-h-12 items-center justify-between gap-3 rounded-xl px-3.5 py-2 text-[15px] font-bold transition duration-150 motion-safe:hover:scale-[1.02] hover:shadow-md hover:ring-2 ${
+                    t.paymentStatus === "pending" ? "bg-amarillo text-[#5e3f00] hover:ring-[#c58a00]" : "bg-fondo hover:ring-lima"
                   }`}
                 >
                   <span className="first-letter:uppercase">
