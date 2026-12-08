@@ -84,7 +84,7 @@ export function SelectList({
                     setOpen(false);
                   }}
                   className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-[15px] font-bold transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${
-                    on ? "bg-lima text-verde-oscuro" : "hover:translate-x-1 hover:bg-lima-claro hover:text-verde-oscuro disabled:hover:translate-x-0 disabled:hover:bg-transparent"
+                    on ? "bg-lima-claro text-verde-oscuro ring-1 ring-lima" : "hover:translate-x-1 hover:bg-lima-claro hover:text-verde-oscuro disabled:hover:translate-x-0 disabled:hover:bg-transparent"
                   } ${o.value === "" && !on ? "text-suave" : ""}`}
                 >
                   {o.label}
