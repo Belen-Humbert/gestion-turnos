@@ -40,7 +40,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/comunidad
               key={t.id}
               href={`/admin/comunidad?tab=${t.id}`}
               aria-current={active ? "page" : undefined}
-              className={`min-h-11 rounded-xl border-[1.5px] px-4 py-2.5 text-sm font-extrabold ${active ? "border-verde bg-verde-claro text-verde-oscuro" : "border-borde bg-white hover:border-verde"}`}
+              className={`min-h-11 rounded-full border-[1.5px] px-4 py-2.5 text-sm font-extrabold ${active ? "border-verde bg-verde text-white" : "border-borde bg-white hover:border-lima hover:bg-lima-claro"}`}
             >
               {t.label} ({counts[t.key]})
             </Link>

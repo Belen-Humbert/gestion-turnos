@@ -50,7 +50,7 @@ export function InvitationSection({ patientId, resetting }: { patientId: string;
         <input type="hidden" name="id" value={patientId} />
         <button
           type="submit"
-          className="min-h-12 rounded-xl border-[1.5px] border-verde bg-white px-5 text-sm font-extrabold text-verde-oscuro hover:bg-verde-claro"
+          className="min-h-12 rounded-xl border-[1.5px] border-lima bg-lima-claro px-5 text-sm font-extrabold text-verde-oscuro hover:brightness-95"
         >
           {resetting ? "Generar link para nueva contraseña" : "Generar link de invitación"}
         </button>
@@ -124,7 +124,7 @@ export function DischargeToggle({
       <button
         type="submit"
         className={`min-h-12 w-fit rounded-xl px-5 text-sm font-extrabold ${
-          discharged ? "border-[1.5px] border-verde bg-white text-verde-oscuro hover:bg-verde-claro" : "bg-violeta text-violeta-texto hover:brightness-95"
+          discharged ? "border-[1.5px] border-lima bg-lima-claro text-verde-oscuro hover:brightness-95" : "bg-violeta text-violeta-texto hover:brightness-95"
         }`}
       >
         {discharged ? "Reabrir tratamiento" : "Dar de alta"}
