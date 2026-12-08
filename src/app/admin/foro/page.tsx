@@ -55,20 +55,20 @@ export default async function Page({ searchParams }: PageProps<"/admin/foro">) {
           aria-label="Buscar y filtrar publicaciones"
           className="flex flex-col gap-3 rounded-[22px] border border-borde bg-white p-4"
         >
-          <div className="flex gap-2">
+          <div className="flex gap-2.5">
             <label className="relative flex-1">
               <span className="sr-only">
                 Buscar por título, texto o nombre de archivo
               </span>
               <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-suave">
-                <SearchIcon size={20} />
+                <SearchIcon size={18} />
               </span>
               <input
                 type="search"
                 name="q"
                 defaultValue={q}
                 placeholder="Buscar por título, texto o nombre de archivo"
-                className="min-h-12 w-full rounded-xl border-[1.5px] border-borde bg-white pl-11 pr-3 text-[15px] font-semibold"
+                className="h-12 w-full rounded-xl border-[1.5px] border-borde bg-white pl-10 pr-3.5 text-base font-semibold"
               />
             </label>
             <button className="min-h-12 rounded-xl border-[1.5px] border-lima bg-lima-claro px-5 text-sm font-extrabold text-verde-oscuro hover:brightness-95">

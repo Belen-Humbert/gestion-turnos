@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { MailIcon, PhoneIcon } from "@/components/icons";
+import { MailIcon, PhoneIcon, SearchIcon } from "@/components/icons";
 import { isRecent } from "@/lib/priorities-rules";
 import { AVATAR_STYLE, StatusBadge } from "@/components/status-badge";
 import { listPatients, type PatientFilter } from "@/lib/patients";
@@ -58,14 +58,17 @@ export default async function PatientsPage({ searchParams }: PageProps<"/admin/p
         <label htmlFor="q" className="sr-only">
           Buscar por nombre, celular o email
         </label>
-        <input
-          id="q"
-          name="q"
-          type="search"
-          defaultValue={q}
-          placeholder="Buscar por nombre, celular o email"
-          className="h-12 flex-1 rounded-xl border-[1.5px] border-borde bg-white px-3.5 text-base font-semibold"
-        />
+        <div className="relative flex-1">
+          <span aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-suave"><SearchIcon size={18} /></span>
+          <input
+            id="q"
+            name="q"
+            type="search"
+            defaultValue={q}
+            placeholder="Buscar por nombre, celular o email"
+            className="h-12 w-full rounded-xl border-[1.5px] border-borde bg-white pl-10 pr-3.5 text-base font-semibold"
+          />
+        </div>
         <button className="min-h-12 rounded-xl border-[1.5px] border-lima bg-lima-claro px-5 text-sm font-extrabold text-verde-oscuro hover:brightness-95">
           Buscar
         </button>
