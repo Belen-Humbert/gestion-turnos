@@ -19,7 +19,7 @@ export function PostLink({ link }: { link: string }) {
 // Publicación aprobada, como la ven los pacientes.
 export function PostCard({ post }: { post: CommunityPostView }) {
   return (
-    <article aria-label={post.title} className={`flex flex-col gap-3 rounded-[22px] p-6 transition hover:shadow-md ${post.mine ? "border-2 border-lima bg-lima-claro/40" : "border border-borde bg-white hover:border-verde"}`}>
+    <article aria-label={post.title} className="flex flex-col gap-3 rounded-[22px] border border-borde bg-white p-6 transition hover:border-verde hover:shadow-md">
       <header className="flex flex-col gap-1">
         <h3 className="break-words text-lg font-extrabold leading-snug">
           {post.title}
