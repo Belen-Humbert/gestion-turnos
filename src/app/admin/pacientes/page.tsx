@@ -66,7 +66,7 @@ export default async function PatientsPage({ searchParams }: PageProps<"/admin/p
           placeholder="Buscar por nombre, celular o email"
           className="h-12 flex-1 rounded-xl border-[1.5px] border-borde bg-white px-3.5 text-base font-semibold"
         />
-        <button className="min-h-12 rounded-xl border-[1.5px] border-borde bg-white px-5 text-sm font-extrabold hover:bg-fondo">
+        <button className="min-h-12 rounded-xl border-[1.5px] border-lima bg-lima-claro px-5 text-sm font-extrabold text-verde-oscuro hover:brightness-95">
           Buscar
         </button>
       </form>
@@ -80,7 +80,7 @@ export default async function PatientsPage({ searchParams }: PageProps<"/admin/p
             className={`flex min-h-11 items-center rounded-full px-4 text-sm font-bold ${
               filter === f.value
                 ? "bg-verde text-white"
-                : "border border-borde bg-white text-[#44524d] hover:bg-verde-claro"
+                : "border border-borde bg-white text-[#44524d] hover:border-lima hover:bg-lima-claro"
             }`}
           >
             {f.label}
@@ -105,9 +105,9 @@ export default async function PatientsPage({ searchParams }: PageProps<"/admin/p
             <li key={p.id}>
               <Link
                 href={`/admin/pacientes/${p.id}`}
-                className="flex min-h-[68px] items-center gap-3.5 rounded-[18px] border border-borde bg-white px-4 py-3 hover:border-verde"
+                className="flex min-h-[68px] items-center gap-3.5 rounded-[18px] border border-borde bg-white px-4 py-3 hover:border-lima"
               >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-violeta text-lg font-extrabold text-violeta-texto">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-lima-claro text-lg font-extrabold text-verde-oscuro ring-2 ring-lima">
                   {p.name.charAt(0).toUpperCase()}
                 </span>
                 <span className="min-w-0 flex-1">
