@@ -45,7 +45,7 @@ export default async function PatientPage({ params }: PageProps<"/admin/paciente
       </Link>
 
       <header className="flex flex-wrap items-center gap-3.5">
-        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-violeta text-2xl font-extrabold text-violeta-texto">
+        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-lima-claro text-2xl font-extrabold text-verde-oscuro ring-2 ring-lima">
           {patient.name.charAt(0).toUpperCase()}
         </span>
         <div className="min-w-0 flex-1">
@@ -76,8 +76,8 @@ export default async function PatientPage({ params }: PageProps<"/admin/paciente
                 <li key={e.id} className="flex flex-wrap gap-2">
                   <Link
                     href={`/admin/agenda/${e.id}`}
-                    className={`flex min-h-12 min-w-0 flex-1 items-center justify-between gap-3 rounded-xl px-3.5 py-2 text-[15px] font-extrabold ${
-                      e.confirmedAt ? "bg-verde-claro text-verde-oscuro" : "bg-amarillo text-[#5e3f00]"
+                    className={`flex min-h-12 min-w-0 flex-1 items-center justify-between gap-3 rounded-xl px-3.5 py-2 text-[15px] font-extrabold transition duration-150 motion-safe:hover:scale-[1.02] hover:shadow-md hover:ring-2 hover:ring-lima ${
+                      e.confirmedAt ? "bg-lima-claro text-verde-oscuro" : "bg-amarillo text-[#5e3f00]"
                     }`}
                   >
                     <span className="first-letter:uppercase">
@@ -115,7 +115,7 @@ export default async function PatientPage({ params }: PageProps<"/admin/paciente
               <li key={t.id}>
                 <Link
                   href={`/admin/agenda/${t.id}`}
-                  className={`flex min-h-12 items-center justify-between gap-3 rounded-xl px-3.5 py-2 text-[15px] font-bold ${
+                  className={`flex min-h-12 items-center justify-between gap-3 rounded-xl px-3.5 py-2 text-[15px] font-bold transition duration-150 motion-safe:hover:scale-[1.02] hover:shadow-md hover:ring-2 hover:ring-lima ${
                     t.paymentStatus === "pending" ? "bg-amarillo text-[#5e3f00]" : "bg-fondo"
                   }`}
                 >
