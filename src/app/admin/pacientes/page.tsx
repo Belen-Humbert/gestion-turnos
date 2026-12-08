@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MailIcon, PhoneIcon } from "@/components/icons";
 import { isRecent } from "@/lib/priorities-rules";
-import { StatusBadge } from "@/components/status-badge";
+import { AVATAR_STYLE, StatusBadge } from "@/components/status-badge";
 import { listPatients, type PatientFilter } from "@/lib/patients";
 import { requireUser } from "@/lib/session";
 
@@ -107,7 +107,7 @@ export default async function PatientsPage({ searchParams }: PageProps<"/admin/p
                 href={`/admin/pacientes/${p.id}`}
                 className="flex min-h-[68px] items-center gap-3.5 rounded-[18px] border border-borde bg-white px-4 py-3 hover:border-lima"
               >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-lima-claro text-lg font-extrabold text-verde-oscuro ring-2 ring-lima">
+                <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg font-extrabold ring-2 ${AVATAR_STYLE[p.status]}`}>
                   {p.name.charAt(0).toUpperCase()}
                 </span>
                 <span className="min-w-0 flex-1">

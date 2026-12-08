@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { StatusBadge } from "@/components/status-badge";
+import { AVATAR_STYLE, StatusBadge } from "@/components/status-badge";
 import { pastAppointments, upcomingAppointments } from "@/lib/agenda";
 import { CoinIcon } from "@/components/icons";
 import { PAYMENT_LABEL } from "@/lib/payments";
@@ -45,7 +45,7 @@ export default async function PatientPage({ params }: PageProps<"/admin/paciente
       </Link>
 
       <header className="flex flex-wrap items-center gap-3.5">
-        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-lima-claro text-2xl font-extrabold text-verde-oscuro ring-2 ring-lima">
+        <span className={`flex h-14 w-14 items-center justify-center rounded-full text-2xl font-extrabold ring-2 ${AVATAR_STYLE[patient.status]}`}>
           {patient.name.charAt(0).toUpperCase()}
         </span>
         <div className="min-w-0 flex-1">
