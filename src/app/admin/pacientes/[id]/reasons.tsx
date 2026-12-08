@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { FormError } from "@/components/form-bits";
+import { SelectList } from "@/components/select-list";
 import { addPatientReasons, removePatientReason } from "../reasons-actions";
 
 type Option = { id: string; name: string };
@@ -26,7 +27,7 @@ function ReasonChip({ patientId, reason }: { patientId: string; reason: Option }
 // Motivos por los que consulta el paciente: se eligen de la lista de Ana o se escribe uno nuevo.
 export function ReasonsSection({ patientId, current, available }: { patientId: string; current: Option[]; available: Option[] }) {
   const [state, action] = useActionState(addPatientReasons, undefined);
-  const addable = available.filter((a) => !current.some((c) => c.id === a.id));
+  const options = available.map((a) => ({ value: a.id, label: a.name, disabled: current.some((c) => c.id === a.id), hint: current.some((c) => c.id === a.id) ? "ya agregado" : undefined }));
   return (
     <section aria-label="Motivo de consulta" className="rounded-[22px] border border-borde bg-white p-6">
       <h2 className="text-lg font-extrabold">Motivo de consulta</h2>
@@ -40,19 +41,14 @@ export function ReasonsSection({ patientId, current, available }: { patientId: s
       </div>
       <form action={action} className="flex flex-col gap-2.5 sm:flex-row sm:items-end">
         <input type="hidden" name="patientId" value={patientId} />
-        {addable.length > 0 ? (
-          <label className="flex flex-1 flex-col gap-1 text-sm font-extrabold">
+        {options.length > 0 ? (
+          <div className="flex flex-1 flex-col gap-1 text-sm font-extrabold">
             De tu lista
-            <select name="reasonId" defaultValue="" className="h-12 rounded-xl border-[1.5px] border-borde bg-white px-3 text-[15px] font-semibold">
-              <option value="">Elegí un motivo…</option>
-              {addable.map((a) => (
-                <option key={a.id} value={a.id}>{a.name}</option>
-              ))}
-            </select>
-          </label>
+            <SelectList name="reasonId" label="Motivo de tu lista" placeholder="Elegí un motivo…" options={options} />
+          </div>
         ) : null}
         <label className="flex flex-1 flex-col gap-1 text-sm font-extrabold">
-          {addable.length > 0 ? "O uno nuevo" : "Motivo nuevo"}
+          {options.length > 0 ? "O uno nuevo" : "Motivo nuevo"}
           <input name="newReasons" maxLength={120} placeholder="Ej.: ansiedad, duelo" className="h-12 rounded-xl border-[1.5px] border-borde bg-white px-3 text-[15px] font-semibold" />
         </label>
         <button type="submit" className="min-h-12 rounded-xl border-[1.5px] border-lima bg-lima-claro px-5 text-sm font-extrabold text-verde-oscuro hover:brightness-95">

@@ -33,9 +33,17 @@ test("motivos, herramientas y alta por motivo", async ({ browser }) => {
     (await sql(`select count(*) from patient_reasons pr join consultation_reasons r on r.id=pr.reason_id where pr.patient_id='${pid}' and r.name='${motivo}'`)) === "1",
   );
 
+  // el menú «De tu lista» muestra el motivo ya agregado, deshabilitado
+  await a.click("section[aria-label='Motivo de consulta'] button[aria-haspopup=listbox]");
+  check(
+    "el motivo agregado figura «ya agregado» en el menú",
+    (await a.innerText("section[aria-label='Motivo de consulta'] [role=listbox]")).includes("ya agregado"),
+  );
+
   // registro de consulta: motivo + herramienta nueva + nota
   await a.reload();
-  await a.selectOption("section[aria-label='Notas privadas'] select[name=reasonId]", { label: motivo });
+  await a.click("section[aria-label='Notas privadas'] button[aria-haspopup=listbox]");
+  await a.click(`[role=option]:has-text('${motivo}')`);
   await a.fill("input[name=newTools]", herr);
   await a.fill("#body", "Trabajamos la respiración.");
   await a.click("button:has-text('Guardar nota')");

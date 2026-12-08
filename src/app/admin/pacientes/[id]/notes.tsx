@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { FormError, SubmitButton } from "@/components/form-bits";
+import { SelectList } from "@/components/select-list";
 import { addNote, deleteNote } from "../notes-actions";
 
 export type NoteView = {
@@ -50,15 +51,10 @@ export function NotesSection({ patientId, notes, reasons, tools }: { patientId: 
           className="rounded-xl border-[1.5px] border-borde bg-fondo px-3.5 py-2.5 text-[15px] font-semibold"
         />
         {reasons.length > 0 ? (
-          <label className="flex flex-col gap-1 text-sm font-extrabold">
+          <div className="flex flex-col gap-1 text-sm font-extrabold">
             Motivo de esta consulta (opcional)
-            <select name="reasonId" defaultValue="" className="h-12 rounded-xl border-[1.5px] border-borde bg-white px-3 text-[15px] font-semibold">
-              <option value="">Sin motivo</option>
-              {reasons.map((r) => (
-                <option key={r.id} value={r.id}>{r.name}</option>
-              ))}
-            </select>
-          </label>
+            <SelectList name="reasonId" label="Motivo de esta consulta" placeholder="Sin motivo" options={reasons.map((r) => ({ value: r.id, label: r.name }))} />
+          </div>
         ) : null}
         <fieldset className="flex flex-col gap-2">
           <legend className="text-sm font-extrabold">Herramientas terapéuticas usadas (opcional)</legend>
