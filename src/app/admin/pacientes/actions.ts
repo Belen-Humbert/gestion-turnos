@@ -75,8 +75,10 @@ export async function createPatient(_prev: PatientFormState, formData: FormData)
       .insert(users)
       .values({ role: "patient", name, email, phone, phoneKey: phoneKey(phone) })
       .returning();
-    const token = await createInvitation(patient.id);
     revalidatePath("/admin/pacientes");
+    // Invitar a la app es opcional: sin invitación el paciente igual queda cargado y en tratamiento.
+    if (formData.get("invite") !== "1") return { patientId: patient.id, ok: "Paciente creado." };
+    const token = await createInvitation(patient.id);
     return { patientId: patient.id, invite: buildInvite(name, phone, token) };
   } catch (e) {
     const dup = uniqueViolation(e);

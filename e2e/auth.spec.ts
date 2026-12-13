@@ -23,7 +23,7 @@ test("autenticación e invitaciones", async ({ browser }) => {
   await a.fill("#name", "Lucía Auth");
   await a.fill("#phone", uniqPhone());
   await a.fill("#email", email);
-  await a.click("button[type=submit]");
+  await a.click("button:has-text('Guardar y generar invitación')");
   await a.waitForSelector("text=Paciente creado");
   const inv = await a.inputValue("input[aria-label='Link de invitación']");
   const invUrl = inv.replace(/^https?:\/\/[^/]+/, BASE);
