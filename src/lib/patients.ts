@@ -3,22 +3,23 @@ import { and, asc, eq, ilike, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { invitations, users } from "@/db/schema";
 
+// El estado es del tratamiento y no depende de la app: un paciente puede estar en tratamiento sin haberse
+// registrado nunca (Ana le lleva turnos, pagos y notas igual). Si usa o no la app se ve aparte (hasApp).
 // «Dado de alta»: terminó el tratamiento, ya no tiene turnos y conserva la cuenta para la comunidad.
 // «Bloqueado»: Ana le cortó el acceso a la app.
-export type PatientStatus = "invited" | "active" | "discharged" | "blocked";
-export type PatientFilter = "todos" | "activos" | "invitados" | "alta" | "bloqueados";
+export type PatientStatus = "active" | "discharged" | "blocked";
+export type PatientFilter = "todos" | "activos" | "sinapp" | "alta" | "bloqueados";
 
 export const STATUS_LABEL: Record<PatientStatus, string> = {
-  invited: "Invitación pendiente",
   active: "En tratamiento",
   discharged: "Dado de alta",
   blocked: "Acceso bloqueado",
 };
 
-export function statusOf(p: { active: boolean; passwordHash: string | null; dischargedAt: Date | null }): PatientStatus {
+export function statusOf(p: { active: boolean; dischargedAt: Date | null }): PatientStatus {
   if (!p.active) return "blocked";
   if (p.dischargedAt) return "discharged";
-  return p.passwordHash ? "active" : "invited";
+  return "active";
 }
 
 // Escapa % y _ para que la búsqueda trate el texto literalmente.
@@ -42,8 +43,8 @@ export async function listPatients({ q, filter }: { q?: string; filter?: Patient
     );
   }
   const live = and(eq(users.active, true), isNull(users.dischargedAt))!;
-  if (filter === "activos") conditions.push(and(live, sql`${users.passwordHash} is not null`)!);
-  if (filter === "invitados") conditions.push(and(live, sql`${users.passwordHash} is null`)!);
+  if (filter === "activos") conditions.push(live);
+  if (filter === "sinapp") conditions.push(and(live, sql`${users.passwordHash} is null`)!);
   if (filter === "alta") conditions.push(and(eq(users.active, true), isNotNull(users.dischargedAt))!);
   if (filter === "bloqueados") conditions.push(eq(users.active, false));
 
@@ -61,7 +62,7 @@ export async function listPatients({ q, filter }: { q?: string; filter?: Patient
     .from(users)
     .where(and(...conditions))
     .orderBy(asc(sql`lower(${users.name})`));
-  return rows.map(({ passwordHash, ...p }) => ({ ...p, status: statusOf({ active: p.active, passwordHash, dischargedAt: p.dischargedAt }) }));
+  return rows.map(({ passwordHash, ...p }) => ({ ...p, hasApp: passwordHash !== null, status: statusOf({ active: p.active, dischargedAt: p.dischargedAt }) }));
 }
 
 export async function getPatient(id: string) {
@@ -70,6 +71,8 @@ export async function getPatient(id: string) {
       id: users.id,
       name: users.name,
       email: users.email,
+      birthDate: users.birthDate,
+      treatmentStartedAt: users.treatmentStartedAt,
       phone: users.phone,
       active: users.active,
       passwordHash: users.passwordHash,
@@ -81,7 +84,7 @@ export async function getPatient(id: string) {
     .limit(1);
   if (!row) return null;
   const { passwordHash, ...p } = row;
-  return { ...p, status: statusOf({ active: p.active, passwordHash, dischargedAt: p.dischargedAt }) };
+  return { ...p, hasApp: passwordHash !== null, status: statusOf({ active: p.active, dischargedAt: p.dischargedAt }) };
 }
 
 export async function deletePendingInvitations(userId: string) {

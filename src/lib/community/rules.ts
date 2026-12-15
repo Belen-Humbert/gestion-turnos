@@ -10,7 +10,6 @@ export const MAX_OPEN_PER_PATIENT = 3;
 // Texto de las normas que ven los pacientes al proponer algo. Ana puede ajustarlo.
 export const COMMUNITY_RULES = [
   "Respeto ante todo: nada que ofenda, discrimine o juzgue a otras personas.",
-  "No publiques datos personales (tuyos ni de otras personas): teléfonos, direcciones, nombres reales.",
   "Compartí cosas útiles o lindas: emprendimientos, eventos, películas, libros, recomendaciones.",
   "Nada engañoso ni peligroso. Ana revisa cada propuesta antes de publicarla.",
   "Lo publicado se muestra durante un mes.",
@@ -26,6 +25,20 @@ export function addOneMonth(from: Date): Date {
   d.setUTCMonth(m);
   d.setUTCDate(Math.min(from.getUTCDate(), lastDay));
   return d;
+}
+
+// El paciente puede pedir más tiempo cuando faltan 7 días o menos (o si ya venció).
+export const EXTENSION_WINDOW_DAYS = 7;
+
+export function canRequestExtension(expiresAt: Date | null, now = new Date()): boolean {
+  if (!expiresAt) return false;
+  return expiresAt.getTime() - now.getTime() <= EXTENSION_WINDOW_DAYS * 24 * 60 * 60 * 1000;
+}
+
+// Al extender, el mes se suma al vencimiento si todavía no pasó (no se pierden los días que sobraban).
+export function extendedExpiry(expiresAt: Date | null, now = new Date()): Date {
+  const base = expiresAt && expiresAt.getTime() > now.getTime() ? expiresAt : now;
+  return addOneMonth(base);
 }
 
 export type PostInput = { title: string; description: string; link: string | null };

@@ -2,20 +2,26 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { Field, FormError, SubmitButton } from "@/components/form-bits";
+import { Field, FormError } from "@/components/form-bits";
 import { InvitePanel } from "@/components/invite-panel";
 import { createPatient } from "../actions";
 
 export function NewPatientForm() {
   const [state, action] = useActionState(createPatient, undefined);
 
-  if (state?.invite) {
+  if (state?.patientId) {
     return (
       <div className="flex flex-col gap-4">
         <p role="status" className="rounded-xl bg-verde-claro px-4 py-3 text-sm font-extrabold text-verde-oscuro">
           Paciente creado.
         </p>
-        <InvitePanel invite={state.invite} />
+        {state.invite ? (
+          <InvitePanel invite={state.invite} />
+        ) : (
+          <p className="text-sm font-semibold text-suave">
+            Quedó cargado sin la app. Si más adelante quiere usarla, generás su invitación desde su perfil.
+          </p>
+        )}
         <div className="flex flex-wrap gap-2.5">
           <Link
             href={`/admin/pacientes/${state.patientId}`}
@@ -54,8 +60,38 @@ export function NewPatientForm() {
         defaultValue={state?.values?.email}
         hint="Si no tiene, no pasa nada: ingresa con su celular."
       />
+      <Field
+        label="Fecha de nacimiento (opcional)"
+        name="birthDate"
+        type="date"
+        required={false}
+        defaultValue={state?.values?.birthDate}
+        hint="Sirve para las estadísticas de edad."
+      />
+      <Field
+        label="Inicio del tratamiento (opcional)"
+        name="treatmentStartedAt"
+        type="date"
+        required={false}
+        defaultValue={state?.values?.treatmentStartedAt}
+      />
       <FormError message={state?.error} />
-      <SubmitButton>Guardar y generar invitación</SubmitButton>
+      <p className="text-sm font-semibold text-suave">
+        Usar la app es opcional. Sin invitación igual podés llevar sus turnos, pagos y notas.
+      </p>
+      <div className="flex flex-wrap gap-2.5">
+        <button type="submit" className="min-h-12 rounded-xl bg-verde px-5 text-sm font-extrabold text-white hover:bg-verde-oscuro">
+          Guardar
+        </button>
+        <button
+          type="submit"
+          name="invite"
+          value="1"
+          className="min-h-12 rounded-xl border-[1.5px] border-lima bg-lima-claro px-5 text-sm font-extrabold text-verde-oscuro hover:brightness-95"
+        >
+          Guardar y generar invitación
+        </button>
+      </div>
     </form>
   );
 }

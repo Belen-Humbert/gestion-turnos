@@ -31,7 +31,7 @@ export default async function Page({ searchParams }: PageProps<"/paciente/biblio
           <span aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-suave"><SearchIcon size={18} /></span>
           <input id="q" name="q" type="search" defaultValue={q} placeholder="Buscar por título o autor" className="h-12 w-full rounded-xl border-[1.5px] border-borde bg-white pl-10 pr-3.5 text-base font-semibold" />
         </div>
-        <button className="min-h-12 rounded-xl border-[1.5px] border-borde bg-white px-5 text-sm font-extrabold hover:bg-fondo">Buscar</button>
+        <button className="min-h-12 rounded-xl border-[1.5px] border-lima bg-lima-claro px-5 text-sm font-extrabold text-verde-oscuro hover:brightness-95">Buscar</button>
       </form>
       {books.length === 0 ? <EmptyLibrary filtered={Boolean(q)} admin={false} /> : <BookGrid books={books} base="/paciente/biblioteca" />}
     </div>

@@ -133,7 +133,8 @@ export function DateField({ id, name, value, onChange }: { id: string; name: str
 }
 
 // ---- Hora ----------------------------------------------------------------------------------
-const HOURS = Array.from({ length: 24 }, (_, i) => pad(i));
+// Horario de la agenda: de 6 a 23 h.
+const HOURS = Array.from({ length: 18 }, (_, i) => pad(i + 6));
 const MINUTES = Array.from({ length: 12 }, (_, i) => pad(i * 5));
 
 export function TimeField({ id, name, value, onChange, label }: { id: string; name: string; value: string; onChange: (v: string) => void; label: string }) {

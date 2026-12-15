@@ -6,7 +6,7 @@ import path from "node:path";
 import { deflateSync } from "node:zlib";
 import { eq, inArray, like, or } from "drizzle-orm";
 import { db, pool } from "../src/db";
-import { changeRequests, events, forumAttachments, forumComments, libraryComments, communityPosts, forumPosts, invitations, patientNotes, sessions, users } from "../src/db/schema";
+import { changeRequests, events, forumAttachments, forumComments, libraryComments, communityPosts, forumPosts, invitations, consultationReasons, therapeuticTools, patientNotes, patientNoteTools, patientReasons, patientDischarges, sessions, users } from "../src/db/schema";
 import { addDays, localToDate, mondayOf, snapToWeekday, todayYmd } from "../src/lib/dates";
 import { hashPassword } from "../src/lib/password";
 
@@ -127,8 +127,11 @@ async function reset() {
   await db.delete(forumComments).where(inArray(forumComments.userId, ids));
   await db.delete(libraryComments).where(inArray(libraryComments.userId, ids));
   await db.delete(communityPosts).where(inArray(communityPosts.authorId, ids));
+  await db.delete(communityPosts).where(eq(communityPosts.title, "Jornada de bienestar en el consultorio"));
   await db.delete(changeRequests).where(inArray(changeRequests.patientId, ids));
   await db.delete(patientNotes).where(inArray(patientNotes.patientId, ids));
+  await db.delete(patientReasons).where(inArray(patientReasons.patientId, ids));
+  await db.delete(patientDischarges).where(inArray(patientDischarges.patientId, ids));
   await db.delete(events).where(inArray(events.patientId, ids));
   await db.delete(sessions).where(inArray(sessions.userId, ids));
   await db.delete(invitations).where(inArray(invitations.userId, ids));
@@ -185,6 +188,24 @@ async function main() {
     { patientId: ids[1], body: "Llegar 10 minutos antes: viene desde otra ciudad." },
   ]);
 
+  // Motivos de consulta y un registro con herramientas terapéuticas.
+  await db.insert(consultationReasons).values([{ name: "Ansiedad", nameKey: "ansiedad" }, { name: "Duelo", nameKey: "duelo" }]).onConflictDoNothing();
+  await db.insert(therapeuticTools).values([{ name: "Respiración", nameKey: "respiracion" }, { name: "Diario emocional", nameKey: "diario emocional" }]).onConflictDoNothing();
+  const byKey = async (t: typeof consultationReasons | typeof therapeuticTools, key: string) =>
+    (await db.select({ id: t.id }).from(t).where(eq(t.nameKey, key)).limit(1))[0].id;
+  const [ansiedad, duelo, respiracion, diario] = [
+    await byKey(consultationReasons, "ansiedad"),
+    await byKey(consultationReasons, "duelo"),
+    await byKey(therapeuticTools, "respiracion"),
+    await byKey(therapeuticTools, "diario emocional"),
+  ];
+  await db.insert(patientReasons).values([
+    { patientId: ids[0], reasonId: ansiedad },
+    { patientId: ids[1], reasonId: duelo },
+  ]).onConflictDoNothing();
+  const [reg] = await db.insert(patientNotes).values({ patientId: ids[0], body: "Practicamos respiración 4-7-8. Lo notó útil para dormir.", reasonId: ansiedad }).returning({ id: patientNotes.id });
+  await db.insert(patientNoteTools).values([{ noteId: reg.id, toolId: respiracion }, { noteId: reg.id, toolId: diario }]);
+
   // Foro: tres publicaciones con material, comentarios, corazones y respuestas.
   const ago = (days: number, hour = 10) => new Date(Date.now() - days * 86400000 - (new Date().getHours() - hour) * 3600000);
   const [p1] = await db.insert(forumPosts).values({ title: POSTS[0], body: "Escuchalo antes de dormir, sentado o acostado. No hace falta hacerlo perfecto: con repetirlo unos días ya se nota.", createdAt: ago(12), updatedAt: ago(12), notifiedAt: ago(12) }).returning();
@@ -212,9 +233,34 @@ async function main() {
   await c(p1.id, ids[2], "Gracias por compartirlo.", ago(9), { adminHeartedAt: seen, ownerSeenAt: seen });
   await c(p2.id, ids[3], "Leí el artículo, muy claro. ¿Hay más como este?", ago(1), { adminSeenAt: null });
 
+  // Comunidad: publicaciones en distintos estados para probar la moderación y los pedidos de más tiempo.
+  const DAY = 24 * 60 * 60 * 1000;
+  const inDays = (n: number) => new Date(Date.now() + n * DAY);
+  const approved = (authorId: string, title: string, description: string, link: string | null, left: number, extra: Partial<typeof communityPosts.$inferInsert> = {}) => ({
+    authorId,
+    title,
+    description,
+    link,
+    status: "approved" as const,
+    approvedAt: inDays(left - 30),
+    expiresAt: inDays(left),
+    authorSeenAt: new Date(),
+    ...extra,
+  });
+  await db.insert(communityPosts).values([
+    approved(ids[0], "Feria de emprendedores de Lavalle", "Este sábado en la plaza, desde las 10. Hay productos regionales, plantas y artesanías.", "https://www.ejemplo.com/feria", 3),
+    approved(ids[1], "Cine bajo las estrellas", "Ciclo de cine al aire libre los viernes de diciembre. Se lleva reposera.", "https://www.ejemplo.com/cine", 2, { extensionRequestedAt: new Date(Date.now() - DAY) }),
+    approved(ids[2], "Velas artesanales", "Velas de soja con aromas naturales. Consultas por mensaje privado.", null, -1),
+    approved(ids[0], "Recomendación: una película para ver en familia", "Les cuento que la vi el fin de semana y la disfrutamos mucho. Es tierna y corta.", "https://www.ejemplo.com/pelicula", 25),
+    approved(ana.id, "Jornada de bienestar en el consultorio", "Una mañana de charlas y actividades abiertas. Más información en el foro.", null, 20),
+    { authorId: ids[3], title: "Taller de huerta en casa", description: "Un taller para armar tu huerta en macetas. Cupos limitados, sábado por la tarde.", link: "https://www.ejemplo.com/huerta", status: "pending" as const },
+    { authorId: ids[4], title: "Peña folklórica solidaria", description: "Comidas típicas y música en vivo a beneficio del club del barrio.", link: null, status: "changes" as const, moderatorNote: "Falta el día, la hora y el lugar. Sumalos y la publico.", authorSeenAt: null },
+  ]);
+
   console.log("Datos de demostración cargados.");
   console.log(`  Pacientes: demo1@example.com … demo5@example.com (demo6 está inactivo). Contraseña: ${DEMO_PASSWORD}`);
   console.log("  Ana: la cuenta de administradora que ya tengas.");
+  console.log("  Comunidad: 7 publicaciones (una por vencer, un pedido de más tiempo, una vencida, una pendiente y una con cambios pedidos).");
   console.log("  Foro: 3 publicaciones (audio+PDF, enlaces, imagen) con comentarios, corazones y respuestas.");
 }
 

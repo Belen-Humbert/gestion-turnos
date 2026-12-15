@@ -120,6 +120,34 @@
       "when": 1796160012376,
       "tag": "0016_libros_de_pacientes",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796684580345,
+      "tag": "0017_comunidad_extension",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796690807752,
+      "tag": "0018_motivos_consulta",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796692936434,
+      "tag": "0019_registro_por_turno",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797341655597,
+      "tag": "0020_datos_para_estadisticas",
+      "breakpoints": true
     }
   ]
 }

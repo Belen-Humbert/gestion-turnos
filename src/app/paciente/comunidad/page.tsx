@@ -3,11 +3,11 @@ import Link from "next/link";
 import { after } from "next/server";
 import { PostCard } from "@/components/community/post-card";
 import { listActivePosts, listMyPosts, markMyPostsSeen } from "@/lib/community/queries";
-import { COMMUNITY_RULES } from "@/lib/community/rules";
+import { canRequestExtension, COMMUNITY_RULES } from "@/lib/community/rules";
 import { formatDate } from "@/lib/dates";
 import { participationError } from "@/lib/participation";
 import { requireUser } from "@/lib/session";
-import { deleteMyPost } from "./actions";
+import { deleteMyPost, requestExtension } from "./actions";
 
 export const metadata: Metadata = { title: "Comunidad" };
 
@@ -49,7 +49,7 @@ export default async function Page({ searchParams }: PageProps<"/paciente/comuni
             {mine.map((p) => {
               const st = STATUS[p.status];
               return (
-                <li key={p.id} className="flex flex-col gap-2 rounded-[22px] border border-borde bg-white p-5">
+                <li key={p.id} className="flex flex-col gap-2 rounded-[22px] border-2 border-lima bg-lima-claro/40 p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="break-words text-base font-extrabold">{p.title}</h3>
                     <span className={`rounded-full px-3 py-1 text-[13px] font-extrabold ${st.cls}`}>
@@ -60,7 +60,19 @@ export default async function Page({ searchParams }: PageProps<"/paciente/comuni
                     <p className="rounded-xl bg-amarillo-claro p-3 text-sm font-semibold">Ana te pidió: {p.moderatorNote}</p>
                   ) : null}
                   {p.expiresAt ? <p className="text-[13px] font-bold text-suave">{p.expired ? "Venció" : "Se muestra hasta"} el {formatDate(p.expiresAt)}</p> : null}
+                  {p.status === "approved" && p.extensionRequestedAt ? (
+                    <p className="text-[13px] font-bold text-verde-oscuro">Pediste más tiempo el {formatDate(p.extensionRequestedAt)}. Ana lo va a revisar.</p>
+                  ) : null}
+                  {p.status === "approved" && !p.extensionRequestedAt && !canRequestExtension(p.expiresAt) ? (
+                    <p className="text-[13px] font-semibold text-suave">Podés pedir más tiempo cuando falten 7 días o menos.</p>
+                  ) : null}
                   <div className="flex flex-wrap gap-2">
+                    {p.status === "approved" && !p.extensionRequestedAt && canRequestExtension(p.expiresAt) ? (
+                      <form action={requestExtension}>
+                        <input type="hidden" name="id" value={p.id} />
+                        <button className="min-h-11 rounded-xl bg-verde px-4 text-sm font-extrabold text-white hover:bg-verde-oscuro">Pedir más tiempo</button>
+                      </form>
+                    ) : null}
                     {p.status !== "approved" ? (
                       <Link href={`/paciente/comunidad/${p.id}/editar`} className="inline-flex min-h-11 items-center rounded-xl border-[1.5px] border-verde bg-white px-4 text-sm font-extrabold text-verde-oscuro hover:bg-verde-claro">
                         {p.status === "changes" ? "Corregir y reenviar" : "Editar"}

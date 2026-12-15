@@ -3,6 +3,7 @@ import {
   type AnyPgColumn,
   boolean,
   check,
+  date,
   index,
   integer,
   pgEnum,
@@ -32,6 +33,9 @@ export const users = pgTable("users", {
   passwordHash: text("password_hash"),
   // Un paciente con el acceso bloqueado conserva su historial pero no puede ingresar.
   active: boolean("active").notNull().default(true),
+  // Datos del paciente para las estadísticas de Ana (opcionales): fecha de nacimiento (edad) e inicio del tratamiento.
+  birthDate: date("birth_date"),
+  treatmentStartedAt: date("treatment_started_at"),
   // Paciente dado de alta (terminó su tratamiento): conserva la cuenta para seguir en la comunidad, pero ya no tiene turnos.
   dischargedAt: timestamp("discharged_at", { withTimezone: true }),
   // Preferencias de recordatorio del paciente (el paso 4 las usa para decidir qué enviar).
@@ -159,10 +163,78 @@ export const patientNotes = pgTable(
     patientId: uuid("patient_id")
       .notNull()
       .references(() => users.id, { onDelete: "restrict" }),
-    body: text("body").notNull(),
+    // Puede quedar vacío si el registro de la consulta tiene motivo o herramientas.
+    body: text("body").notNull().default(""),
+    // Motivo de consulta al que corresponde este registro (opcional).
+    reasonId: uuid("reason_id").references((): AnyPgColumn => consultationReasons.id, { onDelete: "set null" }),
+    // Turno al que corresponde el registro (seguimiento de esa consulta). Un turno tiene como máximo un registro.
+    eventId: uuid("event_id").references((): AnyPgColumn => events.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("patient_notes_patient_idx").on(t.patientId, t.createdAt)],
+  (t) => [
+    index("patient_notes_patient_idx").on(t.patientId, t.createdAt),
+    uniqueIndex("patient_notes_event_uq").on(t.eventId).where(sql`${t.eventId} is not null`),
+  ],
+);
+
+// Lista de motivos de consulta de Ana (ansiedad, duelo…). nameKey evita repetidos por tildes o mayúsculas.
+export const consultationReasons = pgTable("consultation_reasons", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  nameKey: text("name_key").notNull().unique(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// Lista de herramientas terapéuticas de Ana.
+export const therapeuticTools = pgTable("therapeutic_tools", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  nameKey: text("name_key").notNull().unique(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// Motivos por los que consulta cada paciente (puede tener varios).
+export const patientReasons = pgTable(
+  "patient_reasons",
+  {
+    patientId: uuid("patient_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    reasonId: uuid("reason_id")
+      .notNull()
+      .references(() => consultationReasons.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("patient_reasons_uq").on(t.patientId, t.reasonId)],
+);
+
+// Herramientas usadas en cada registro de consulta.
+export const patientNoteTools = pgTable(
+  "patient_note_tools",
+  {
+    noteId: uuid("note_id")
+      .notNull()
+      .references(() => patientNotes.id, { onDelete: "cascade" }),
+    toolId: uuid("tool_id")
+      .notNull()
+      .references(() => therapeuticTools.id, { onDelete: "cascade" }),
+  },
+  (t) => [uniqueIndex("patient_note_tools_uq").on(t.noteId, t.toolId)],
+);
+
+// Historial de altas: cada alta anota por qué motivo(s) (nombres al momento del alta) y si después se reabrió.
+export const patientDischarges = pgTable(
+  "patient_discharges",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    patientId: uuid("patient_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    reasons: text("reasons").array().notNull().default(sql`'{}'::text[]`),
+    dischargedAt: timestamp("discharged_at", { withTimezone: true }).notNull().defaultNow(),
+    reopenedAt: timestamp("reopened_at", { withTimezone: true }),
+  },
+  (t) => [index("patient_discharges_patient_idx").on(t.patientId, t.dischargedAt)],
 );
 
 // Pedidos de cambio de turno: el paciente no reprograma, solo avisa con un mensaje y la
@@ -372,6 +444,8 @@ export const communityPosts = pgTable(
     expiresAt: timestamp("expires_at", { withTimezone: true }),
     // El autor vio la decisión de Ana (sirve para avisar en el menú).
     authorSeenAt: timestamp("author_seen_at", { withTimezone: true }),
+    // El paciente pidió que Ana extienda el plazo; se borra cuando ella extiende o descarta el pedido.
+    extensionRequestedAt: timestamp("extension_requested_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

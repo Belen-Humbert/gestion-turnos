@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { MailIcon, PhoneIcon } from "@/components/icons";
+import { MailIcon, PhoneIcon, SearchIcon } from "@/components/icons";
 import { isRecent } from "@/lib/priorities-rules";
-import { StatusBadge } from "@/components/status-badge";
+import { AVATAR_STYLE, NoAppChip, StatusBadge } from "@/components/status-badge";
 import { listPatients, type PatientFilter } from "@/lib/patients";
 import { requireUser } from "@/lib/session";
 
@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Pacientes" };
 const FILTERS: { value: PatientFilter; label: string }[] = [
   { value: "todos", label: "Todos" },
   { value: "activos", label: "En tratamiento" },
-  { value: "invitados", label: "Invitación pendiente" },
+  { value: "sinapp", label: "Sin la app" },
   { value: "alta", label: "Dados de alta" },
   { value: "bloqueados", label: "Bloqueados" },
 ];
@@ -58,15 +58,18 @@ export default async function PatientsPage({ searchParams }: PageProps<"/admin/p
         <label htmlFor="q" className="sr-only">
           Buscar por nombre, celular o email
         </label>
-        <input
-          id="q"
-          name="q"
-          type="search"
-          defaultValue={q}
-          placeholder="Buscar por nombre, celular o email"
-          className="h-12 flex-1 rounded-xl border-[1.5px] border-borde bg-white px-3.5 text-base font-semibold"
-        />
-        <button className="min-h-12 rounded-xl border-[1.5px] border-borde bg-white px-5 text-sm font-extrabold hover:bg-fondo">
+        <div className="relative flex-1">
+          <span aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-suave"><SearchIcon size={18} /></span>
+          <input
+            id="q"
+            name="q"
+            type="search"
+            defaultValue={q}
+            placeholder="Buscar por nombre, celular o email"
+            className="h-12 w-full rounded-xl border-[1.5px] border-borde bg-white pl-10 pr-3.5 text-base font-semibold"
+          />
+        </div>
+        <button className="min-h-12 rounded-xl border-[1.5px] border-lima bg-lima-claro px-5 text-sm font-extrabold text-verde-oscuro hover:brightness-95">
           Buscar
         </button>
       </form>
@@ -80,7 +83,7 @@ export default async function PatientsPage({ searchParams }: PageProps<"/admin/p
             className={`flex min-h-11 items-center rounded-full px-4 text-sm font-bold ${
               filter === f.value
                 ? "bg-verde text-white"
-                : "border border-borde bg-white text-[#44524d] hover:bg-verde-claro"
+                : "border border-borde bg-white text-[#44524d] hover:border-lima hover:bg-lima-claro"
             }`}
           >
             {f.label}
@@ -95,7 +98,7 @@ export default async function PatientsPage({ searchParams }: PageProps<"/admin/p
           </p>
           {!q && filter === "todos" ? (
             <p className="mt-1 text-sm font-semibold text-suave">
-              Agregá el primero y generá su invitación para que cree su contraseña.
+              Agregá el primero. Si querés, también lo invitás a usar la app.
             </p>
           ) : null}
         </div>
@@ -105,17 +108,18 @@ export default async function PatientsPage({ searchParams }: PageProps<"/admin/p
             <li key={p.id}>
               <Link
                 href={`/admin/pacientes/${p.id}`}
-                className="flex min-h-[68px] items-center gap-3.5 rounded-[18px] border border-borde bg-white px-4 py-3 hover:border-verde"
+                className="flex min-h-[68px] items-center gap-3.5 rounded-[18px] border border-borde bg-white px-4 py-3 hover:border-lima"
               >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-violeta text-lg font-extrabold text-violeta-texto">
+                <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg font-extrabold ring-2 ${AVATAR_STYLE[p.status]}`}>
                   {p.name.charAt(0).toUpperCase()}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2">
                     <span className="truncate text-base font-extrabold">{p.name}</span>
                     {isRecent(p.createdAt) && p.status !== "discharged" ? (
-                      <span className="shrink-0 rounded-full bg-verde-claro px-2 py-0.5 text-[11px] font-extrabold text-verde-oscuro">Nuevo/a</span>
+                      <span className="shrink-0 rounded-full bg-lima-claro px-2 py-0.5 text-[11px] font-extrabold text-verde-oscuro">Nuevo/a</span>
                     ) : null}
+                    {!p.hasApp && p.status !== "blocked" ? <NoAppChip /> : null}
                   </span>
                   <span className="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-0.5 text-[13px] font-semibold text-suave">
                     {p.phone ? (

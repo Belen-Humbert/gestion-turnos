@@ -38,12 +38,12 @@ function EventBlock({ e, startMin }: { e: AgendaEvent; startMin: number }) {
 
 function Grid({ days, events, view }: { days: string[]; events: AgendaEvent[]; view: "semana" | "dia" }) {
   const today = todayYmd();
-  // La grilla cubre las 24 h. Se abre posicionada en el horario habitual (o antes, si hay eventos más temprano).
-  const startHour = 0;
+  // La grilla va de las 6 a las 24 h (la última fila es la de las 23). Si algún evento quedara fuera, la grilla se estira para no esconderlo.
+  const earliest = events.length ? Math.floor(Math.min(...events.map((e) => toMin(dateToHm(e.startsAt)))) / 60) : 8;
+  const startHour = Math.min(6, earliest);
   const endHour = 24;
-  const startMin = 0;
-  const firstHour = events.length ? Math.floor(Math.min(...events.map((e) => toMin(dateToHm(e.startsAt)))) / 60) : 8;
-  const scrollTo = Math.max(0, Math.min(7, firstHour - 1)) * HOUR_PX;
+  const startMin = startHour * 60;
+  const scrollTo = Math.max(0, Math.min(3, earliest - 1 - startHour)) * HOUR_PX;
   const hours = Array.from({ length: endHour - startHour }, (_, i) => startHour + i);
   const height = hours.length * HOUR_PX;
 
@@ -61,7 +61,7 @@ function Grid({ days, events, view }: { days: string[]; events: AgendaEvent[]; v
               key={d}
               href={`/admin?vista=dia&fecha=${d}`}
               className={`flex-1 border-l border-borde px-2 py-2.5 text-center text-sm font-extrabold first-letter:uppercase hover:bg-fondo ${
-                d === today ? "bg-verde-claro text-verde-oscuro" : ""
+                d === today ? "bg-lima-claro text-verde-oscuro" : ""
               }`}
             >
               {formatShort(d)}
@@ -113,7 +113,7 @@ function DayList({ days, events }: { days: string[]; events: AgendaEvent[] }) {
           <section key={d} aria-label={formatLong(d)}>
             <h2 className={`mb-2 text-base font-extrabold first-letter:uppercase ${d === today ? "text-verde-oscuro" : ""}`}>
               <Link href={`/admin?vista=dia&fecha=${d}`}>{formatLong(d)}</Link>
-              {d === today ? <span className="ml-2 rounded-full bg-verde-claro px-2 py-0.5 text-xs">Hoy</span> : null}
+              {d === today ? <span className="ml-2 rounded-full bg-lima-claro px-2 py-0.5 text-xs">Hoy</span> : null}
             </h2>
             {list.length === 0 ? (
               <p className="rounded-xl border border-dashed border-borde px-3.5 py-3 text-sm font-semibold text-suave">

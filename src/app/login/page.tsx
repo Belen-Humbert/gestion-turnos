@@ -11,7 +11,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const user = await getSessionUser();
   if (user) redirect(homeFor(user.role));
   return (
-    <AuthCard title="Ingresar" subtitle="Usá el email con el que recibiste la invitación.">
+    <AuthCard title="Ingresar" subtitle="Ingresá con tu email o celular y tu contraseña. Si todavía no creaste tu contraseña, usá el link que te mandó Ana.">
       {changed ? (
         <p role="status" className="mb-4 rounded-xl bg-verde-claro px-3.5 py-2.5 text-sm font-bold text-verde-oscuro">
           Listo, cambiaste tu contraseña. Ingresá con la nueva.

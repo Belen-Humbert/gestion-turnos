@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addOneMonth, DESCRIPTION_MAX, validatePost } from "./rules";
+import { addOneMonth, canRequestExtension, DESCRIPTION_MAX, extendedExpiry, validatePost } from "./rules";
 
 describe("duración de un mes", () => {
   it("suma un mes calendario", () => {
@@ -35,5 +35,21 @@ describe("formulario de publicación", () => {
     expect(validatePost({ ...ok, description: "corto" }).ok).toBe(false);
     expect(validatePost({ ...ok, description: "x".repeat(DESCRIPTION_MAX + 1) }).ok).toBe(false);
     expect(validatePost({ title: 5, description: null, link: undefined }).ok).toBe(false);
+  });
+});
+
+describe("extensión del plazo", () => {
+  const now = new Date("2026-12-10T12:00:00Z");
+  it("se puede pedir cuando faltan 7 días o menos, o si ya venció", () => {
+    expect(canRequestExtension(new Date("2026-12-25T12:00:00Z"), now)).toBe(false);
+    expect(canRequestExtension(new Date("2026-12-17T12:00:00Z"), now)).toBe(true);
+    expect(canRequestExtension(new Date("2026-12-01T12:00:00Z"), now)).toBe(true);
+    expect(canRequestExtension(null, now)).toBe(false);
+  });
+  it("suma un mes al vencimiento si todavía no pasó", () => {
+    expect(extendedExpiry(new Date("2026-12-15T12:00:00Z"), now).toISOString()).toBe("2027-01-15T12:00:00.000Z");
+  });
+  it("si ya venció, cuenta desde hoy", () => {
+    expect(extendedExpiry(new Date("2026-12-01T12:00:00Z"), now).toISOString()).toBe("2027-01-10T12:00:00.000Z");
   });
 });

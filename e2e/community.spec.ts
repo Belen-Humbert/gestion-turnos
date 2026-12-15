@@ -93,6 +93,27 @@ test("privacidad y comunidad", async ({ browser }) => {
   await p2.goto(`${BASE}/paciente/comunidad`);
   check("al renovarla vuelve a verse", (await p2.innerText("main")).includes(title));
 
+  // ---------- pedir más tiempo
+  await p.goto(`${BASE}/paciente/comunidad`);
+  check("falta mucho: todavía no se puede pedir más tiempo", (await p.locator("button:has-text('Pedir más tiempo')").count()) === 0);
+  await sql(`update community_posts set expires_at = now() + interval '3 days' where title='${title}'`);
+  await p.goto(`${BASE}/paciente/comunidad`);
+  await p.click("button:has-text('Pedir más tiempo')");
+  await p.waitForSelector("text=Pediste más tiempo");
+  check("el pedido queda registrado", (await sql(`select extension_requested_at is not null from community_posts where title='${title}'`)) === "t");
+  await a.goto(`${BASE}/admin`);
+  check("aparece en «Para revisar hoy», fila de Biblioteca y Comunidad", (await a.innerText("details")).includes("pedido(s) de más tiempo"));
+  await a.goto(`${BASE}/admin/comunidad?tab=extensiones`);
+  check("Ana ve el pedido en su pestaña", (await a.innerText("main")).includes(title));
+  await a.click("button:has-text('Extender un mes')");
+  await a.waitForSelector("text=No hay pedidos de más tiempo");
+  check(
+    "se suma un mes al vencimiento y se atiende el pedido",
+    (await sql(`select extension_requested_at is null and expires_at > now() + interval '30 days' and expires_at < now() + interval '36 days' from community_posts where title='${title}'`)) === "t",
+  );
+  await p.goto(`${BASE}/paciente/comunidad`);
+  check("la paciente ya no ve el pedido pendiente", !(await p.innerText("main")).includes("Pediste más tiempo"));
+
   // ---------- Ana publica
   await a.goto(`${BASE}/admin/comunidad/nueva`);
   await a.fill("#title", `Aviso del consultorio ${u}`);
