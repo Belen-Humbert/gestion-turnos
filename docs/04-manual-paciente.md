@@ -3,12 +3,14 @@
 Esta guía se puede compartir con cada paciente (por ejemplo, en un PDF o un mensaje).
 
 ## Cómo entrar
-1. Ana te manda un **link de invitación** por WhatsApp o email. Vale 7 días.
+Usar la app **es opcional**: Ana lleva tus turnos igual. Si querés usarla:
+
+1. Ana te manda un **link de invitación** por WhatsApp. Vale 7 días.
 2. Abrilo y elegí tu contraseña.
 3. Entrás con tu **email o tu celular** y esa contraseña.
 4. Para tenerla siempre a mano, **instalala en el celular**: desde el navegador, *Agregar a la pantalla de inicio*.
 
-Si olvidás la contraseña, tocá **¿Olvidaste tu contraseña?** en la pantalla de ingreso.
+Si olvidás la contraseña, tocá **¿Olvidaste tu contraseña?** en la pantalla de ingreso, o pedile a Ana un link nuevo.
 
 ## Mis turnos
 - En **Inicio** ves tu próximo turno. Tocá **Confirmar asistencia** para avisarle a Ana que vas.
@@ -39,6 +41,7 @@ Los libros del consultorio y los de otros pacientes. Un **tilde verde** signific
 Un espacio para compartir emprendimientos, eventos, películas, recomendaciones.
 1. Tocá **Proponer algo** y completá **título**, **descripción** y, si querés, un **enlace**.
 2. Ana la revisa. Si hace falta, te pide cambios y te los muestra: corregís y **reenviás**.
-3. Cuando se aprueba, se ve **durante un mes**.
+3. Cuando se aprueba, se ve **durante un mes**. Tus propuestas aparecen con un recuadro verde en **Mis propuestas** y con la etiqueta **Tuya** en la lista.
+4. Si a una publicación le quedan 7 días o menos (o ya venció) y querés que siga, tocá **Pedir más tiempo**. Ana la extiende un mes.
 
-Las normas están en la misma pantalla. En resumen: respeto, nada de datos personales, nada engañoso.
+Las normas están en la misma pantalla. En resumen: respeto, cosas útiles o lindas, nada engañoso ni peligroso.

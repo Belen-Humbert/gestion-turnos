@@ -16,6 +16,9 @@ classDiagram
     +string phone
     +string phoneKey
     +bool active
+    +string passwordHash
+    +date birthDate
+    +date treatmentStartedAt
     +datetime dischargedAt
     +string alias
     +string aliasKey
@@ -52,6 +55,26 @@ classDiagram
   class PatientNote {
     +uuid id
     +string body
+    +datetime createdAt
+  }
+
+  class ConsultationReason {
+    +uuid id
+    +string name
+    +string nameKey
+  }
+
+  class TherapeuticTool {
+    +uuid id
+    +string name
+    +string nameKey
+  }
+
+  class PatientDischarge {
+    +uuid id
+    +string[] reasons
+    +datetime dischargedAt
+    +datetime reopenedAt
   }
 
   class ReminderLog {
@@ -108,6 +131,7 @@ classDiagram
     +string moderatorNote
     +datetime approvedAt
     +datetime expiresAt
+    +datetime extensionRequestedAt
   }
 
   class Session
@@ -121,6 +145,11 @@ classDiagram
   User "1" --> "*" PushSubscription
   User "1" --> "*" Event : paciente
   User "1" --> "*" PatientNote : paciente
+  User "*" --> "*" ConsultationReason : motivos de consulta
+  User "1" --> "*" PatientDischarge : historial de altas
+  PatientNote "*" --> "0..1" ConsultationReason : motivo
+  PatientNote "*" --> "0..1" Event : turno (uno por turno)
+  PatientNote "*" --> "*" TherapeuticTool : herramientas usadas
   Event "1" --> "*" ChangeRequest
   User "1" --> "*" ChangeRequest
   Event "1" --> "*" ReminderLog
@@ -147,6 +176,7 @@ stateDiagram-v2
   En_revision --> Con_cambios: Ana pide modificaciones
   Con_cambios --> En_revision: el paciente corrige y reenvía
   Publicada --> Vencida: pasa un mes
+  Publicada --> Publicada: el paciente pide más tiempo y Ana extiende
   Vencida --> Publicada: Ana renueva
   Publicada --> [*]: Ana elimina
   En_revision --> [*]: el paciente retira
@@ -154,17 +184,26 @@ stateDiagram-v2
 
 ### Paciente
 
+El **estado** del paciente depende solo del tratamiento. Usar o no la app es un dato aparte: si no tiene contraseña (`passwordHash` vacío) figura *Sin la app*, pero sigue *En tratamiento* y Ana le lleva todo igual.
+
 ```mermaid
 stateDiagram-v2
-  [*] --> Invitado: Ana lo da de alta
-  Invitado --> Activo: crea su contraseña
-  Activo --> Bloqueado: Ana bloquea el acceso
-  Bloqueado --> Activo: Ana desbloquea
-  Activo --> DadoDeAlta: fin del tratamiento
-  DadoDeAlta --> Activo: Ana reabre el tratamiento
+  [*] --> EnTratamiento: Ana lo agrega
+  EnTratamiento --> DadoDeAlta: alta por motivo de consulta
+  DadoDeAlta --> EnTratamiento: Ana reabre (mismo motivo u otro)
+  EnTratamiento --> Bloqueado: Ana bloquea el acceso
+  DadoDeAlta --> Bloqueado: Ana bloquea el acceso
+  Bloqueado --> EnTratamiento: Ana desbloquea
 ```
 
-Un paciente **dado de alta** conserva la cuenta (puede seguir en la comunidad), pero ya no se le agendan turnos. Uno **bloqueado** conserva su historial pero no puede ingresar.
+```mermaid
+stateDiagram-v2
+  [*] --> SinLaApp: Ana lo agrega
+  SinLaApp --> ConLaApp: acepta la invitación y crea su contraseña
+  ConLaApp --> ConLaApp: Ana genera un link si olvidó la contraseña
+```
+
+Un paciente **dado de alta** conserva la cuenta (puede seguir en la comunidad), las notas y el historial, pero ya no se le agendan turnos. Uno **bloqueado** conserva su historial pero no puede ingresar.
 
 ### Turno
 
@@ -176,6 +215,8 @@ Un paciente **dado de alta** conserva la cuenta (puede seguir en la comunidad), 
 
 - Dos eventos activos **no pueden superponerse** (restricción de exclusión `events_no_overlap`).
 - Un solo **pedido de cambio abierto** por cita.
+- Un turno tiene como máximo **un registro de consulta**.
+- Los nombres de motivos y de herramientas son **únicos** sin importar tildes o mayúsculas.
 - Un recordatorio por cita, momento y canal (no se duplica).
 - El email, el celular normalizado y el nombre de usuario normalizado son **únicos**.
 - De los tokens (invitaciones, recuperar contraseña, sesiones) solo se guarda el **hash**.

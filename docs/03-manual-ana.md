@@ -3,21 +3,21 @@
 Guía para el uso diario. Cada sección dice dónde tocar y qué pasa.
 
 ## Para empezar
-- Entrá con tu email y tu contraseña. Si la olvidás, usá **¿Olvidaste tu contraseña?** y te llega un link por email.
+- Entrá con tu email (o celular) y tu contraseña. Si la olvidás, usá **¿Olvidaste tu contraseña?** y te llega un link por email.
 - En el celular podés **instalar la app**: desde el navegador, *Agregar a la pantalla de inicio*. Se abre como cualquier aplicación.
-- El menú tiene seis secciones: **Agenda · Pedidos · Pacientes · Foro · Biblioteca · Comunidad**. Los números verdes indican algo nuevo para revisar.
+- El menú tiene siete secciones: **Agenda · Pedidos · Pacientes · Foro · Biblioteca · Comunidad · Estadísticas**. En el celular la barra de abajo se desliza para ver todas. Los números verdes indican algo nuevo para revisar.
 
 ## Para revisar hoy
 Arriba de la agenda hay una tarjeta con lo pendiente, **en tu orden de prioridad**:
 1. Pacientes nuevos (pedidos de cambio y mensajes del Foro de quienes se dieron de alta en los últimos 30 días).
 2. Cambios de turno por reagendar.
 3. Mensajes nuevos en el Foro.
-4. Biblioteca y Comunidad (comentarios nuevos y propuestas por aprobar).
+4. Biblioteca y Comunidad (comentarios nuevos, propuestas por aprobar y pedidos de más tiempo).
 
 Tocá una fila para ir directo. Si no hay nada, dice **Todo al día**. Se puede plegar.
 
 ## Agenda
-- **Vistas:** Semana, Día y Mes. La agenda muestra las 24 horas, de lunes a domingo. **Hoy** aparece marcado en verde.
+- **Vistas:** Semana, Día y Mes. La agenda va de 6 a 23 h, de lunes a domingo. **Hoy** aparece marcado en verde.
 - **Colores:** verde = confirmada, amarillo = sin confirmar, azul = otro evento.
 - **Agendar cita:** botón **+ Agendar cita** (arriba a la derecha). Buscá al paciente por nombre o celular, elegí día, hora y duración. Podés repetirla cada semana (4, 8, 12 o 26 semanas) y dejar una nota privada.
 - **Otro evento:** clase, supervisión, trámite. No avisa a ningún paciente.
@@ -29,10 +29,15 @@ Tocá una fila para ir directo. Si no hay nada, dice **Todo al día**. Se puede 
 Acá llegan los pedidos de cambio de turno de los pacientes. Leé el mensaje, respondé por WhatsApp con el botón y reprogramá o cancelá la cita: el pedido se marca como atendido solo. También podés marcarlo a mano.
 
 ## Pacientes
-- **Agregar paciente:** nombre, apellido y celular (el email es opcional). Se genera un **link de invitación** (vale 7 días): lo mandás por WhatsApp y el paciente crea su contraseña.
-- **Lista:** buscador y filtros. Los de los últimos 30 días llevan la marca **Nuevo/a**. Al lado de cada nombre ves su estado (invitado, activo, dado de alta, bloqueado).
-- **Ficha del paciente:** datos, turnos, **notas privadas** (solo vos las ves).
-- **Dar de alta:** cuando termina el tratamiento. Conserva su cuenta para la comunidad, pero ya no se le agendan turnos. Se puede **reabrir**.
+- **Agregar paciente:** nombre, apellido y celular (el email, la fecha de nacimiento y el inicio del tratamiento son opcionales). Tenés dos botones:
+  - **Guardar:** queda cargado **sin la app**. Usar la app **no es obligatorio**: vos le llevás turnos, pagos y notas igual.
+  - **Guardar y generar invitación:** además genera un **link** (vale 7 días) para mandarle por WhatsApp; el paciente crea su contraseña. Si más adelante quiere usarla, lo invitás desde su ficha (*Invitar a la app, opcional*).
+- **Lista:** buscador y filtros (Todos · En tratamiento · Sin la app · Dados de alta · Bloqueados). Los de los últimos 30 días llevan **Nuevo/a** y los que no usan la app, **Sin la app**. El círculo con la inicial tiene el color del estado: verde en tratamiento, violeta dado de alta, gris bloqueado.
+- **Ficha del paciente:** datos, **motivo de consulta**, turnos y pagos (al pasar el cursor se resaltan), **herramientas utilizadas** y **notas privadas** (solo vos las ves).
+- **Motivo de consulta:** elegí de tu lista o escribí uno nuevo; puede tener varios. Tu lista de motivos se arma sola a medida que los cargás.
+- **Después de cada sesión:** en *Notas privadas* elegí el **turno**, el **motivo** de esa consulta, las **herramientas terapéuticas** que usaste (de tu lista o nuevas, separadas por coma) y escribí la nota. Alcanza con completar una de las tres cosas. Cada turno tiene un solo registro, y el formulario te avisa cuántas consultas faltan registrar. Las notas muestran la fecha de la consulta y la de carga.
+- **Dar de alta:** cuando termina el tratamiento **por un motivo de consulta**: elegís por cuál (antes tenés que haberlo cargado). Conserva su cuenta, notas e historial, pero ya no se le agendan turnos. Queda un **historial de altas** con fecha y motivo.
+- **Reabrir:** vuelve a *En tratamiento*. Si vuelve por **otro motivo**, lo escribís al reabrir y se suma a los suyos; las notas anteriores siguen ahí.
 - **Bloquear acceso:** cierra sus sesiones y le impide ingresar, sin perder su historial.
 
 ## Foro
@@ -51,9 +56,21 @@ Acá llegan los pedidos de cambio de turno de los pacientes. Leé el mensaje, re
   - **Aprobar y publicar:** se muestra durante **un mes**.
   - **Pedir modificaciones:** escribís qué cambiar; el paciente la corrige y la reenvía.
   - **Eliminar:** la borra.
-- **Pestañas:** Pendientes · Con cambios pedidos · Publicadas · Vencidas. En *Vencidas* podés **volver a publicar un mes**.
+- **Pedidos de más tiempo:** los pacientes lo piden cuando a su propuesta le quedan 7 días o menos. En la pestaña **Piden más tiempo** extendés **solo las solicitadas** (suma un mes) o las descartás; no hace falta revisar una por una todas las publicadas.
+- **Pestañas:** Pendientes · Con cambios pedidos · Piden más tiempo · Publicadas · Vencidas. En *Vencidas* podés **volver a publicar un mes**.
 - **Publicar vos:** botón **Nueva publicación**. Sale aprobada al instante y dura un mes.
-- **Normas:** los pacientes las ven al proponer algo. Se editan en `src/lib/community/rules.ts` (pedíselo a Belen).
+- **Normas:** los pacientes las ven al proponer algo: respeto, compartir cosas útiles o lindas, nada engañoso o peligroso, y que lo publicado dura un mes. Los pacientes pueden compartir datos de contacto de sus emprendimientos. Se editan en `src/lib/community/rules.ts` (pedíselo a Belen).
+
+## Estadísticas
+Sección **solo para vos**. Arriba elegís el período (todo el tiempo, este año, últimos 12 meses o este mes). Muestra:
+- **Sesiones:** total, pacientes atendidos, sesiones por paciente y gráfico de los últimos 12 meses. Cuenta los turnos ya realizados, sin los cancelados.
+- **Motivo de consulta:** cuántos pacientes consultan por cada motivo y cuántas sesiones se registraron con ese motivo.
+- **Herramientas terapéuticas:** cuántas veces usaste cada una.
+- **Edad de los pacientes:** por rangos y el promedio. Avisa cuántos pacientes no tienen fecha de nacimiento cargada.
+- **Pagos:** efectivo o transferencia (cantidad y porcentaje); los turnos sin pagar se indican aparte.
+- **Uso de la app:** cuántos pacientes la usan y cuántos todavía no.
+
+Para que los números sean completos, registrá las consultas y completá la fecha de nacimiento de cada paciente.
 
 ## Consejos
 - Dedicá unos 40 minutos por día a la tarjeta **Para revisar hoy**, de arriba hacia abajo.

@@ -42,10 +42,10 @@ flowchart TB
 
 | Carpeta | Contenido |
 | --- | --- |
-| `src/app/admin` | Pantallas de Ana: agenda, pedidos, pacientes, foro, biblioteca, comunidad |
+| `src/app/admin` | Pantallas de Ana: agenda, pedidos, pacientes, foro, biblioteca, comunidad, estadísticas |
 | `src/app/paciente` | Pantallas del paciente: inicio, turnos, foro, biblioteca, comunidad, perfil |
 | `src/app/api` | Archivos protegidos del foro y portadas, y el cron de recordatorios |
-| `src/lib` | Reglas de negocio (fechas, teléfonos, pagos, alias, participación, foro, biblioteca, comunidad) |
+| `src/lib` | Reglas de negocio (fechas, teléfonos, pagos, alias, participación, foro, biblioteca, comunidad, motivos y herramientas, estadísticas) |
 | `src/db` | Esquema de la base de datos |
 | `src/components` | Componentes compartidos |
 | `drizzle/` | Migraciones SQL |

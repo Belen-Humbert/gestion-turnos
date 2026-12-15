@@ -8,7 +8,8 @@ La app maneja información de salud mental. Estas son las decisiones que protege
 | --- | --- | --- | --- |
 | Agenda completa | Sí | No | No |
 | Sus turnos y pagos | Sí | Sí | No |
-| Notas privadas | Sí | **No** | No |
+| Notas privadas, motivo de consulta, herramientas terapéuticas y registro de cada consulta | Sí | **No** | No |
+| Fecha de nacimiento y estadísticas | Sí | No | No |
 | Nombre real | Sí | Sí | **No** |
 | Nombre de usuario | Sí | Sí | Sí |
 | Celular y email | Sí | Sí | No |
@@ -29,15 +30,17 @@ La app maneja información de salud mental. Estas son las decisiones que protege
 | --- | --- |
 | Foro | Publicar, editar, eliminar, cerrar comentarios; dar ♥, responder, ocultar y eliminar comentarios |
 | Biblioteca | Cargar libros, marcarlos prestados, ocultar o eliminar cualquier libro, moderar comentarios |
-| Comunidad | Aprobar, pedir modificaciones, eliminar, renovar, publicar |
-| Pacientes | Dar de alta, bloquear acceso |
+| Comunidad | Aprobar, pedir modificaciones, eliminar, renovar o extender (a pedido de los pacientes), publicar |
+| Pacientes | Agregar con o sin la app, registrar consultas, dar de alta por motivo y reabrir, bloquear acceso |
+| Estadísticas | Solo ella las ve; ningún paciente puede entrar |
 
 Ocultar es reversible; eliminar es definitivo.
 
 ## Recomendaciones para Ana
 - Mantener la contraseña de la cuenta de administradora **larga y única**.
 - Usar siempre el nombre de usuario de cada paciente cuando hable de ellos en público.
-- No publicar en el Foro ni en la Comunidad datos que identifiquen a un paciente.
+- No publicar en el Foro datos que identifiquen a un paciente. En la Comunidad cada paciente decide qué datos de contacto de su emprendimiento comparte.
+- Lo clínico (motivos, herramientas, notas y edades) vive solo en la ficha y en Estadísticas, que ve únicamente Ana.
 - Avisar a los pacientes que **nadie puede ver su nombre real** salvo ella.
 
 ## Sobre datos personales (Argentina)
