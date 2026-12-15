@@ -71,6 +71,8 @@ export async function getPatient(id: string) {
       id: users.id,
       name: users.name,
       email: users.email,
+      birthDate: users.birthDate,
+      treatmentStartedAt: users.treatmentStartedAt,
       phone: users.phone,
       active: users.active,
       passwordHash: users.passwordHash,

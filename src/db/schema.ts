@@ -3,6 +3,7 @@ import {
   type AnyPgColumn,
   boolean,
   check,
+  date,
   index,
   integer,
   pgEnum,
@@ -32,6 +33,9 @@ export const users = pgTable("users", {
   passwordHash: text("password_hash"),
   // Un paciente con el acceso bloqueado conserva su historial pero no puede ingresar.
   active: boolean("active").notNull().default(true),
+  // Datos del paciente para las estadísticas de Ana (opcionales): fecha de nacimiento (edad) e inicio del tratamiento.
+  birthDate: date("birth_date"),
+  treatmentStartedAt: date("treatment_started_at"),
   // Paciente dado de alta (terminó su tratamiento): conserva la cuenta para seguir en la comunidad, pero ya no tiene turnos.
   dischargedAt: timestamp("discharged_at", { withTimezone: true }),
   // Preferencias de recordatorio del paciente (el paso 4 las usa para decidir qué enviar).
