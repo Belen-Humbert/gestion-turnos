@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { AVATAR_STYLE, StatusBadge } from "@/components/status-badge";
+import { AVATAR_STYLE, NoAppChip, StatusBadge } from "@/components/status-badge";
 import { pastAppointments, upcomingAppointments } from "@/lib/agenda";
 import { CoinIcon } from "@/components/icons";
 import { PAYMENT_LABEL } from "@/lib/payments";
@@ -71,7 +71,10 @@ export default async function PatientPage({ params }: PageProps<"/admin/paciente
             Cargado el {dateFmt.format(patient.createdAt)}
           </p>
         </div>
-        <StatusBadge status={patient.status} />
+        <span className="flex flex-wrap items-center justify-end gap-2">
+          {!patient.hasApp && patient.active ? <NoAppChip /> : null}
+          <StatusBadge status={patient.status} />
+        </span>
       </header>
 
       <ReasonsSection patientId={patient.id} current={patientReasons} available={allReasons} />
@@ -173,14 +176,14 @@ export default async function PatientPage({ params }: PageProps<"/admin/paciente
       {patient.active ? (
         <section aria-label="Invitación" className="rounded-[22px] border border-borde bg-white p-6">
           <h2 className="text-lg font-extrabold">
-            {patient.status === "invited" ? "Invitación" : "Acceso a la aplicación"}
+            {patient.hasApp ? "Acceso a la aplicación" : "Invitar a la app (opcional)"}
           </h2>
           <p className="mb-4 mt-1 text-sm font-semibold text-suave">
-            {patient.status === "invited"
-              ? "Todavía no creó su contraseña. Generá el link y mandáselo por WhatsApp."
-              : "Si olvidó su contraseña, generá un link nuevo para que cree otra."}
+            {patient.hasApp
+              ? "Si olvidó su contraseña, generá un link nuevo para que cree otra."
+              : "Usar la app no es obligatorio: podés llevar sus turnos, pagos y notas sin que se registre. Si quiere usarla, generá el link y mandáselo por WhatsApp."}
           </p>
-          <InvitationSection patientId={patient.id} resetting={patient.status === "active"} />
+          <InvitationSection patientId={patient.id} resetting={patient.hasApp} />
         </section>
       ) : null}
 
