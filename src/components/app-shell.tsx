@@ -68,7 +68,7 @@ export function AppShell({
 
       <nav
         aria-label="Navegación principal"
-        className="fixed inset-x-0 bottom-0 flex justify-around border-t border-borde bg-white px-3 pb-3 pt-2 md:hidden"
+        className="fixed inset-x-0 bottom-0 flex overflow-x-auto border-t border-borde bg-white px-2 pb-3 pt-2 md:hidden"
       >
         {nav.map((item) => (
           <NavLink key={item.href} href={item.href} variant="bottom">

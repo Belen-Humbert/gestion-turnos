@@ -202,3 +202,13 @@ export const CommunityIcon = ({ size = 22 }: P) => (
     <path d="M2.5 18.5V18a2.8 2.8 0 0 1 2.8-2.8M21.5 18.5V18a2.8 2.8 0 0 0-2.8-2.8" />
   </svg>
 );
+
+export const ChartIcon = ({ size = 22 }: P) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" {...base}>
+    <path d="M4 20V4" />
+    <path d="M4 20h16" />
+    <rect x="8" y="12" width="3" height="5" rx="1" />
+    <rect x="13" y="8" width="3" height="9" rx="1" />
+    <rect x="18" y="14" width="2" height="3" rx="1" />
+  </svg>
+);

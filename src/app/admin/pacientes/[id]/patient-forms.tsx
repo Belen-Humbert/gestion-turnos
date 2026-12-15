@@ -8,7 +8,7 @@ import { newInvitation, setPatientActive, setPatientDischarged, updatePatient } 
 export function EditPatientForm({
   patient,
 }: {
-  patient: { id: string; name: string; email: string | null; phone: string | null };
+  patient: { id: string; name: string; email: string | null; phone: string | null; birthDate: string | null; treatmentStartedAt: string | null };
 }) {
   const [state, action] = useActionState(updatePatient, undefined);
   return (
@@ -30,6 +30,21 @@ export function EditPatientForm({
         autoComplete="off"
         required={false}
         defaultValue={state?.values?.email ?? patient.email ?? ""}
+      />
+      <Field
+        label="Fecha de nacimiento (opcional)"
+        name="birthDate"
+        type="date"
+        required={false}
+        defaultValue={state?.values?.birthDate ?? patient.birthDate ?? ""}
+        hint="Sirve para las estadísticas de edad."
+      />
+      <Field
+        label="Inicio del tratamiento (opcional)"
+        name="treatmentStartedAt"
+        type="date"
+        required={false}
+        defaultValue={state?.values?.treatmentStartedAt ?? patient.treatmentStartedAt ?? ""}
       />
       <FormError message={state?.error} />
       {state?.ok ? (

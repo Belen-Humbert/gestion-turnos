@@ -141,6 +141,13 @@
       "when": 1796692936434,
       "tag": "0019_registro_por_turno",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797341655597,
+      "tag": "0020_datos_para_estadisticas",
+      "breakpoints": true
     }
   ]
 }

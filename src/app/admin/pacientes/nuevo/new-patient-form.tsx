@@ -60,6 +60,21 @@ export function NewPatientForm() {
         defaultValue={state?.values?.email}
         hint="Si no tiene, no pasa nada: ingresa con su celular."
       />
+      <Field
+        label="Fecha de nacimiento (opcional)"
+        name="birthDate"
+        type="date"
+        required={false}
+        defaultValue={state?.values?.birthDate}
+        hint="Sirve para las estadísticas de edad."
+      />
+      <Field
+        label="Inicio del tratamiento (opcional)"
+        name="treatmentStartedAt"
+        type="date"
+        required={false}
+        defaultValue={state?.values?.treatmentStartedAt}
+      />
       <FormError message={state?.error} />
       <p className="text-sm font-semibold text-suave">
         Usar la app es opcional. Sin invitación igual podés llevar sus turnos, pagos y notas.

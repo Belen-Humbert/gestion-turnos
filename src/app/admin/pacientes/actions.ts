@@ -6,6 +6,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { patientDischarges, patientReasons, sessions, users } from "@/db/schema";
 import { ensureReasons, listPatientReasons } from "@/lib/consultation";
+import { isYmd, todayYmd } from "@/lib/dates";
 import { parseNames } from "@/lib/consultation-rules";
 import { createInvitation, invitationUrl } from "@/lib/invitations";
 import { phoneKey } from "@/lib/phone";
@@ -14,7 +15,7 @@ import { requireUser } from "@/lib/session";
 import { invitationMessage, whatsappLink } from "@/lib/whatsapp";
 
 export type Invite = { url: string; whatsappUrl: string | null; name: string };
-type Values = { name: string; email: string; phone: string };
+type Values = { name: string; email: string; phone: string; birthDate: string; treatmentStartedAt: string };
 export type PatientFormState =
   | { error?: string; ok?: string; invite?: Invite; patientId?: string; values?: Values }
   | undefined;
@@ -22,11 +23,20 @@ export type PatientFormState =
 // Devuelve lo que se escribió para que el formulario no quede vacío después de un error.
 function typed(formData: FormData): Values {
   const get = (k: string) => String(formData.get(k) ?? "");
-  return { name: get("name"), email: get("email"), phone: get("phone") };
+  return { name: get("name"), email: get("email"), phone: get("phone"), birthDate: get("birthDate"), treatmentStartedAt: get("treatmentStartedAt") };
 }
 
 // El celular es obligatorio (es como Ana se comunica con el paciente y, si no tiene email, con lo que ingresa).
 // El email es opcional.
+// Fecha opcional (YYYY-MM-DD): no puede ser futura ni anterior a un mínimo razonable.
+function optionalDate(message: string, min: string) {
+  return z
+    .string()
+    .trim()
+    .refine((v) => v === "" || (isYmd(v) && v >= min && v <= todayYmd()), message)
+    .transform((v) => v || null);
+}
+
 const patientSchema = z.object({
   name: z.string().trim().min(2, "Escribí el nombre del paciente.").max(120),
   phone: z
@@ -43,6 +53,8 @@ const patientSchema = z.object({
     .max(200)
     .refine((v) => v === "" || z.string().email().safeParse(v).success, "El email no es válido.")
     .transform((v) => v || null),
+  birthDate: optionalDate("La fecha de nacimiento no es válida.", "1900-01-01"),
+  treatmentStartedAt: optionalDate("La fecha de inicio del tratamiento no es válida.", "2000-01-01"),
 });
 
 const idSchema = z.string().uuid();
@@ -66,14 +78,16 @@ export async function createPatient(_prev: PatientFormState, formData: FormData)
     name: formData.get("name"),
     email: formData.get("email"),
     phone: formData.get("phone") ?? "",
+    birthDate: formData.get("birthDate") ?? "",
+    treatmentStartedAt: formData.get("treatmentStartedAt") ?? "",
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Datos inválidos.", values: typed(formData) };
-  const { name, email, phone } = parsed.data;
+  const { name, email, phone, birthDate, treatmentStartedAt } = parsed.data;
 
   try {
     const [patient] = await db
       .insert(users)
-      .values({ role: "patient", name, email, phone, phoneKey: phoneKey(phone) })
+      .values({ role: "patient", name, email, phone, phoneKey: phoneKey(phone), birthDate, treatmentStartedAt })
       .returning();
     revalidatePath("/admin/pacientes");
     // Invitar a la app es opcional: sin invitación el paciente igual queda cargado y en tratamiento.
@@ -95,6 +109,8 @@ export async function updatePatient(_prev: PatientFormState, formData: FormData)
     name: formData.get("name"),
     email: formData.get("email"),
     phone: formData.get("phone") ?? "",
+    birthDate: formData.get("birthDate") ?? "",
+    treatmentStartedAt: formData.get("treatmentStartedAt") ?? "",
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Datos inválidos.", values: typed(formData) };
 
